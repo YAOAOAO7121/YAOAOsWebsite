@@ -1,0 +1,50 @@
+---
+// 螺絲起子：插在右邊側牆的螺絲上。點一下轉一點，第三下突然反轉、卡住；
+// 卡住後再點只會抖，第三下才鬆開、彈回原位（SPEC 3.5）。
+// 轉的時候握把的溝往上跑，螺絲越來越短；個性照工作檯上那串的 twist。
+// 程式在 src/lib/screwdriver.ts：放在這裡會變成 <svg> 裡的 <script>，瀏覽器不執行
+import Toy from './Toy.astro';
+---
+
+<Toy id="screwdriver" label="螺絲起子" hit={[1494, 205, 106, 130]} stand={1440}>
+  {/* 木板鎖在側牆上，右邊比較靠近鏡頭 */}
+  <path class="edge" fill="var(--night-r)" d="M1567 226L1595 220L1597 323L1568 315Z" />
+  <circle fill="var(--night-n)" cx="1582" cy="234" r="2.5" />
+  <circle fill="var(--night-n)" cx="1582" cy="308" r="2.5" />
+  <ellipse fill="var(--night-n)" cx="1582" cy="270" rx="5" ry="10" />
+
+  {/* 超過 1582 就是鎖進牆裡的部分，會被切掉 */}
+  <svg x="1460" y="200" width="122" height="140" viewBox="1460 200 122 140">
+    <g class="driver">
+      <path fill="var(--night-c)" d="M1556 266H1620V274H1556Z" />
+      <path class="ln" d="M1564 276L1568 264M1571 276L1575 264M1578 276L1582 264M1585 276L1589 264M1592 276L1596 264" stroke="var(--night-n)" stroke-width="2.5" />
+      <path fill="var(--night-c)" d="M1553 257L1561 260V280L1552 283Z" />
+      <path fill="var(--night-c)" d="M1533 267L1549 266L1554 263L1555 277L1549 274L1533 273Z" />
+      <clipPath id="grip"><path d="M1499 261L1503 258L1529 259L1536 264L1535 277L1529 281L1502 282L1498 278Z" /></clipPath>
+      <g clip-path="url(#grip)">
+        <path fill="var(--c)" d="M1490 250H1540V290H1490Z" />
+        <path class="ln groove" d="M1490 252H1526M1490 261H1526M1490 270H1526M1490 279H1526M1490 288H1526" stroke="var(--o)" stroke-width="3" />
+      </g>
+    </g>
+  </svg>
+</Toy>
+
+<style>
+  .driver {
+    transform-origin: 1582px 270px; /* 螺絲孔 */
+  }
+  /* 滑到時先動一點點 */
+  :global([data-toy='screwdriver']:hover) .groove {
+    transform: translateY(-3px);
+  }
+  /* 最小的橫放手機：側牆不到 44px 寬，跟「裝置與動力」的右邊借一點 */
+  @media (max-width: 598px) and (max-height: 336px) {
+    :global([data-toy='screwdriver'] > :first-child) {
+      x: 1476px;
+      width: 124px;
+    }
+    :global(.spot[data-id='installation'] .hit) {
+      width: 222px;
+    }
+  }
+</style>
