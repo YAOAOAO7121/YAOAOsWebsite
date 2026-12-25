@@ -31,6 +31,15 @@ const categories = Object.keys(categoryLabel) as Category[];
   </main>
 </Base>
 
+<script>
+  import type { Category } from '../../i18n/ui';
+  import { visit } from '../../lib/lights';
+
+  // 看了哪個分類，房間裡的那盞燈從此留著（SPEC 3.4）；全部作品不算
+  const view = document.documentElement.dataset.view as Category | undefined;
+  if (view) visit(view);
+</script>
+
 <style is:global>
   /* 六張海報只顯示網址選到的那一張 */
   main > [data-view]:not([data-view='all']),

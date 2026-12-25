@@ -1,0 +1,12 @@
+---
+// 從門口往裡看：正面的牆、天花板、兩側的牆、地板、踢腳板（SPEC 3.1）
+const seams = [260, 520, 1080, 1340]; // 地板的縫，往畫面中間收
+---
+
+<path d="M0 0H1600V900H0Z" fill="var(--n)" />
+<path d="M0 0H1600L1500 70H100Z" fill="var(--d)" />
+<path d="M0 0L100 70V650L0 760Z" fill="var(--night-side)" />
+<path d="M1600 0L1500 70V650L1600 760Z" fill="var(--night-side)" />
+<path d="M100 650H1500L1600 760V900H0V760Z" fill="var(--d)" />
+<path d="M100 640H1500V651H100Z" fill="var(--night-trim)" />
+{seams.map((x) => <path d={`M${x} 651L${800 + (x - 800) * 1.5} 900`} stroke="var(--night-side)" stroke-width="4" />)}

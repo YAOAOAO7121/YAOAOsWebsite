@@ -1,0 +1,60 @@
+---
+// 裝置與動力：吊燈、洞洞板、螺絲起子鏈、工作檯
+import { scissors } from '../../../lib/paper';
+
+const cut = scissors(1486216834); // 原型畫到這裡的種子，角才會剪得一樣
+const holes = Array.from({ length: 40 }, (_, i) => ({ cx: 1288 + (i % 10) * 19.5, cy: 334 + Math.floor(i / 10) * 38 }));
+const drivers = [
+  { x: 1308, y: 480, turn: 9, grip: 'r' },
+  { x: 1364, y: 492, turn: -8, grip: 'g' },
+  { x: 1426, y: 500, turn: 7, grip: 'r' },
+];
+---
+
+<g class="pendant">
+  <path class="ln" d="M1376 70V210" stroke="var(--n)" stroke-width="5" />
+  <path class="r" d="M1356 206L1396 206L1424 248L1328 248Z" />
+  <path class="c" d="M1350 248H1402L1394 257H1358Z" />
+</g>
+
+{/* 洞洞板，掛著鐵鎚、兩把起子、鋸子、鉗子和一段線 */}
+<path class="c" d={cut(1272, 318, 208, 146, 2)} />
+{holes.map((hole) => <circle class="o" {...hole} r="2.4" />)}
+<path class="r" d="M1290 342H1330V356H1318V400H1302V356H1290Z" />
+<path class="n" d="M1346 340H1362V378L1357 382V424H1351V382L1346 378Z" />
+<path class="r" d="M1374 340H1390V378L1385 382V414H1379V382L1374 378Z" />
+<path class="n" d="M1406 344L1466 340L1468 356L1408 378Z" />
+<path class="o" d="M1448 336L1476 334L1478 362L1452 360Z" />
+<path class="ln" d="M1424 440C1406 420 1412 400 1424 396M1440 440C1458 420 1452 400 1440 396" stroke="var(--r)" stroke-width="7" />
+<path class="ln" d="M1294 446Q1306 420 1318 446T1342 446" stroke="var(--n)" stroke-width="5" />
+
+{/* 螺絲起子鎖螺絲起子：三把接成一串，用鐵絲撐著 */}
+<path
+  class="ln"
+  d="M1286 520C1282 500 1296 492 1294 478M1348 520C1352 506 1342 500 1346 492M1412 520C1406 508 1420 506 1416 500"
+  stroke="var(--n)"
+  stroke-width="4"
+/>
+{
+  drivers.map(({ x, y, turn, grip }) => (
+    <g class="driver" transform={`translate(${x} ${y}) rotate(${turn})`}>
+      <path class={grip} d={cut(-30, -7, 34, 14, 1)} />
+      <path class="n" d={cut(-24, -7, 4, 14, 0.3)} />
+      <path class="n" d={cut(-14, -7, 4, 14, 0.3)} />
+      <path class="n" d={cut(4, -3, 34, 6, 0.5)} />
+      <path class="n" d="M38 -5L46 -2V2L38 5Z" />
+    </g>
+  ))
+}
+
+{/* 工作檯 */}
+<path class="r" d={cut(1246, 520, 250, 18)} />
+<path class="n" d={cut(1262, 538, 16, 112, 1.5)} />
+<path class="n" d={cut(1464, 538, 16, 112, 1.5)} />
+<path class="n" d={cut(1278, 560, 186, 9, 1)} />
+
+{/* 檯子下的紙箱和工具箱 */}
+<path class="c" d={cut(1296, 590, 72, 60, 2)} />
+<path class="ln" d="M1296 610H1368M1332 590V650" stroke="var(--r)" stroke-width="4" />
+<path class="r" d={cut(1384, 606, 64, 44, 2)} />
+<path class="n" d={cut(1384, 606, 64, 12, 1)} />

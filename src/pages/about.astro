@@ -38,6 +38,12 @@ const contacts = [
   </main>
 </Base>
 
+<script>
+  import { visit } from '../lib/lights';
+
+  visit('about'); // 房間裡的這盞燈從此留著（SPEC 3.4）
+</script>
+
 <style>
   main {
     padding: calc(var(--header) + 12px) 26px 96px;

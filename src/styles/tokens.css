@@ -9,19 +9,31 @@
   --d: #001D2E; /* 輔助色：天花板、地板、標籤底 */
   --r-ink: #A81E1E; /* 輔助色：米黃底上的小字連結 */
 
+  /* 夜晚藍，只在房間裡用。前六個是上面六個顏色關燈的樣子（SPEC 3.3） */
+  --night-c: #477587;
+  --night-g: #34637A;
+  --night-o: #245068;
+  --night-r: #184159;
+  --night-n: #00202F;
+  --night-d: #00141F;
+  --night-side: #00263B; /* 兩側的牆、地板的縫 */
+  --night-trim: #0B3A54; /* 踢腳板、對面大樓沒亮的窗 */
+  --night-city: #042A40; /* 對面的大樓 */
+  --night-fore: #000F18; /* 靠近鏡頭的剪影（SPEC 3.9） */
+
   --font-title: 'Huninn', 'Noto Sans TC Variable', sans-serif; /* 只有一種粗細，不要加粗 */
   --font-body: 'Noto Sans TC Variable', sans-serif;
   --font-code: ui-monospace, Consolas, monospace;
 }
 
-/* 房間關燈的樣子：同一張圖只換這組顏色（SPEC 3.3），只在房間裡用 */
+/* 房間關燈的樣子：同一張圖只換這組顏色（SPEC 3.3） */
 .night {
-  --c: #477587;
-  --g: #34637A;
-  --o: #245068;
-  --r: #184159;
-  --n: #00202F;
-  --d: #00141F;
+  --c: var(--night-c);
+  --g: var(--night-g);
+  --o: var(--night-o);
+  --r: var(--night-r);
+  --n: var(--night-n);
+  --d: var(--night-d);
 }
 
 /* 頁面調性（SPEC 4.3） */

@@ -1,0 +1,29 @@
+---
+// 音樂：合成器和音箱
+import { scissors } from '../../../lib/paper';
+
+const cut = scissors(830972093); // 原型畫到這裡的種子，角才會剪得一樣
+const key = 17.6; // 每個琴鍵的間隔
+const whiteKeys = Array.from({ length: 10 }, (_, i) => cut(1022 + i * key, 506, 15.5, 22, 0.5)); // 原型先剪白鍵，才剪其他的
+---
+
+{/* 交叉的琴架 */}
+<path class="ln" d="M1034 536L1186 648M1186 536L1034 648" stroke="var(--n)" stroke-width="9" />
+
+{/* 音箱 */}
+<path class="c" d={cut(1064, 560, 92, 90, 2)} />
+<g class="cone">
+  <circle class="n" cx="1110" cy="610" r="30" />
+  <circle class="r" cx="1110" cy="610" r="12" />
+</g>
+<circle class="n" cx="1078" cy="574" r="4" />
+<circle class="n" cx="1092" cy="574" r="4" />
+<circle class="r" cx="1106" cy="574" r="4" />
+
+{/* 合成器 */}
+<path class="n" d={cut(1008, 496, 204, 42, 2)} />
+{whiteKeys.map((d) => <path class="c key" d={d} />)}
+{[0, 1, 3, 4, 5, 7, 8].map((i) => <path class="d" d={cut(1034 + i * key, 504, 8, 13, 0.4)} />)}
+
+{/* 沒收好的線 */}
+<path class="ln" d="M1200 496C1212 470 1224 486 1216 510" stroke="var(--r)" stroke-width="5" />

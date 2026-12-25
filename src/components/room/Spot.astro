@@ -1,0 +1,78 @@
+---
+// 一個入口：看不見的觸控範圍，加上永遠看得到的標籤（SPEC 3.4）
+import { entryLabel } from '../../i18n/ui';
+import { scissors } from '../../lib/paper';
+import type { Entry } from '../../lib/room';
+import { url } from '../../lib/url';
+
+type Props = Entry;
+const { id, href, hit: [left, top, hitWidth, hitHeight], tag: [x, y] } = Astro.props;
+const label = entryLabel[id];
+const width = label.length * 24 + 30;
+const cut = scissors(x); // 標籤的種子就是它的 x 座標，和原型一樣
+---
+
+<a class="spot" href={url(href)} data-id={id}>
+  <rect class="hit" x={left} y={top} width={hitWidth} height={hitHeight} />
+  <g class="label" style={`transform-origin: ${x}px ${y}px`}>
+    <path class="tag" d={cut(x - width / 2, y - 21, width, 42, 2.5)} />
+    <text x={x} y={y + 8.5}>{label}</text>
+  </g>
+</a>
+
+<style>
+  .spot {
+    --paper: var(--d);
+    --pen: var(--c);
+    outline: none; /* 聚焦框畫在標籤上，見下面 */
+  }
+  .spot.now,
+  .spot:focus-visible {
+    --paper: var(--c);
+    --pen: var(--n);
+  }
+  .hit {
+    fill: transparent;
+  }
+  .tag {
+    fill: var(--paper);
+  }
+  .spot:focus-visible .tag {
+    stroke: var(--focus);
+    stroke-width: 5;
+  }
+  text {
+    fill: var(--pen);
+    font-family: var(--font-title);
+    font-size: 24px;
+    text-anchor: middle;
+  }
+  /* 房間縮得很小時（手機橫放），只把標籤放大，實際顯示才有 14px（SPEC 3.6）。
+     標籤的大小是 24 × 房間的縮放，縮放等於 寬 / 1600 和 高 / 900 比較大的那個 */
+  @media (max-width: 933px) and (max-height: 524px) {
+    .label {
+      transform: scale(1.17);
+    }
+  }
+  @media (max-width: 797px) and (max-height: 448px) {
+    .label {
+      transform: scale(1.4);
+    }
+  }
+  @media (max-width: 666px) and (max-height: 375px) {
+    .label {
+      transform: scale(1.56);
+    }
+  }
+  @media (max-width: 598px) and (max-height: 336px) {
+    .label {
+      transform: scale(1.65);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tag,
+    text {
+      transition: fill 0.12s;
+    }
+  }
+</style>

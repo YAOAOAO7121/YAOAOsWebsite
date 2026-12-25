@@ -1,0 +1,26 @@
+---
+// 影像與投影：投影機和投影幕
+import { scissors } from '../../../lib/paper';
+
+const cut = scissors(594937205); // 原型畫到這裡的種子，角才會剪得一樣
+---
+
+{/* 投影機 */}
+<path class="ln" d="M1120 70V80" stroke="var(--n)" stroke-width="8" />
+<path class="n" d={cut(1088, 76, 64, 24, 1.5)} />
+<circle class="g" cx="1120" cy="99" r="8" />
+
+{/* 投影幕：捲筒、布幕、下桿、拉繩 */}
+<path class="n" d={cut(992, 124, 256, 13, 1.4)} />
+<path class="c" d={cut(1006, 137, 228, 148, 1.5)} />
+<path class="n" d={cut(1002, 284, 236, 9, 1)} />
+<path class="ln" d="M1120 293V306" stroke="var(--n)" stroke-width="3" />
+
+{/* 放映中的畫面，超出布幕的部分會被切掉 */}
+<svg x="1014" y="144" width="212" height="134" viewBox="0 0 212 134">
+  <rect class="g" width="212" height="134" />
+  <circle class="r sun" cx="112" cy="62" r="29" />
+  <path class="o" d="M-6 134L46 66L84 102L122 56L176 112L222 84V140H-6Z" />
+  <path class="n" d="M-6 140L30 104L72 130L138 98L222 134V140Z" />
+  <path class="ln bird" d="M92 28Q100 18 106 28Q112 18 120 28" stroke="var(--n)" stroke-width="4" />
+</svg>

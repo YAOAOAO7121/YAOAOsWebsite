@@ -1,0 +1,24 @@
+---
+// 繪圖：桌燈下的素描本和鉛筆
+import { scissors } from '../../../lib/paper';
+
+const cut = scissors(2037209625); // 原型畫到這裡的種子，角才會剪得一樣
+---
+
+{/* 桌燈 */}
+<path class="n" d={cut(944, 492, 42, 9, 1)} />
+<path class="ln" d="M965 494L974 430L906 396" stroke="var(--n)" stroke-width="7" />
+<circle class="r" cx="974" cy="430" r="7" />
+<path class="r" d="M900 378L920 400L896 420L858 406Z" />
+
+{/* 素描本和上面的塗鴉 */}
+<path class="c" d="M846 440L924 434L930 499L842 500Z" />
+<path class="ln" d="M852 440v-6M866 439v-6M880 438v-6M894 437v-6M908 436v-6" stroke="var(--n)" stroke-width="3.5" />
+<path class="ln" d="M862 486C858 458 878 446 890 454C906 464 902 488 884 488C874 488 870 478 878 474" stroke="var(--r)" stroke-width="4" />
+<path class="ln" d="M906 484L912 452L920 484M908 474H918" stroke="var(--n)" stroke-width="3.5" />
+<path class="ln" d="M858 494H918" stroke="var(--o)" stroke-width="3.5" />
+
+<g class="pencil">
+  <path class="g" d="M914 494L952 462L958 469L920 500Z" />
+  <path class="n" d="M914 494L920 500L910 503Z" />
+</g>

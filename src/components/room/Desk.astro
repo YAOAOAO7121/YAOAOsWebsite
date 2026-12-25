@@ -1,0 +1,18 @@
+---
+// 書桌：桌面、左桌腳、右邊的櫃子和兩個抽屜
+import { scissors } from '../../lib/paper';
+
+interface Props {
+  /** 原型的關燈版和開燈版是分開剪的，角有一點點不同，所以種子由外面給 */
+  seed: number;
+}
+const cut = scissors(Astro.props.seed);
+---
+
+<path class="o" d={cut(588, 500, 400, 15, 1.5)} />
+<path class="n" d={cut(606, 515, 13, 135, 1.5)} />
+<path class="r" d={cut(866, 515, 106, 135, 1.5)} />
+<path class="o" d={cut(876, 582, 86, 26, 1)} />
+<path class="o" d={cut(876, 614, 86, 28, 1)} />
+<circle class="n" cx="919" cy="595" r="4.5" />
+<circle class="n" cx="919" cy="628" r="4.5" />

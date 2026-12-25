@@ -1,0 +1,50 @@
+---
+// 關於我：吊燈、軟木板、大衣、提袋、鞋子
+import { scissors } from '../../../lib/paper';
+
+const cut = scissors(7); // 原型畫到這裡的種子，角才會剪得一樣
+---
+
+{/* 吊燈 */}
+<path class="n" d="M162 158L192 130L240 130L270 158Z" />
+<path class="ln" d="M216 134V112" stroke="var(--n)" stroke-width="6" />
+
+{/* 軟木板 */}
+<path class="r" d={cut(134, 186, 162, 128)} />
+<path class="o" d={cut(145, 197, 140, 106)} />
+<g class="photo">
+  <g transform="rotate(-6 178 206)">
+    <path class="c" d={cut(156, 204, 46, 58, 1.2)} />
+    <path class="n" d={cut(161, 209, 36, 36, 0.6)} />
+    <circle class="g" cx="179" cy="224" r="8" />
+    <path class="r" d="M165 245C167 233 191 233 193 245Z" />
+  </g>
+  <circle class="r" cx="178" cy="207" r="3.5" />
+</g>
+<path class="c" d={cut(214, 208, 54, 34, 1.5)} transform="rotate(3 240 208)" />
+<path class="ln" d="M222 219H258M222 229H248" stroke="var(--n)" stroke-width="3" />
+<path class="g" d={cut(222, 256, 38, 38, 1.5)} transform="rotate(-4 240 270)" />
+<path class="ln" d="M232 268Q240 262 248 270T234 284" stroke="var(--r)" stroke-width="3.5" />
+<path class="n" d={cut(160, 276, 46, 20, 1)} />
+<path class="ln" d="M168 286H196" stroke="var(--c)" stroke-width="3" />
+
+{/* 掛桿 */}
+<path class="n" d={cut(140, 346, 150, 11, 1)} />
+<circle class="n" cx="182" cy="360" r="5" />
+<circle class="n" cx="256" cy="360" r="5" />
+
+<g class="coat">
+  <path class="r" d="M182 362L160 380L142 470L156 474L162 436L156 556L212 558L204 436L212 474L226 468L206 380Z" />
+  <path class="c" d="M182 364L172 384L183 412L194 384Z" />
+  <path class="ln" d="M183 412V552" stroke="var(--n)" stroke-width="3" />
+  {[440, 474, 508].map((y) => <circle class="g" cx="190" cy={y} r="3.5" />)}
+</g>
+
+{/* 提袋 */}
+<path class="ln" d="M242 400L256 362L270 400" stroke="var(--n)" stroke-width="4" />
+<path class="c" d="M232 398L281 396L286 468L228 470Z" />
+<path class="o" d="M257 412L262 426L277 427L265 436L269 451L257 442L244 451L249 436L237 427L252 426Z" />
+
+{/* 鞋子 */}
+<path class="n" d="M150 650V634L166 632L172 641L190 643V650Z" />
+<path class="n" d="M200 650V634L216 632L222 641L240 643V650Z" />

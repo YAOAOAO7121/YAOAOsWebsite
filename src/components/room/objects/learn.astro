@@ -1,0 +1,66 @@
+---
+// 教學：書架、紙燈籠、盆栽
+import { scissors } from '../../../lib/paper';
+
+type Color = 'c' | 'g' | 'o' | 'r' | 'n';
+type Book = [width: number, height: number, cover: Color, label?: Color];
+
+const cut = scissors(500858874); // 原型畫到這裡的種子，角才會剪得一樣
+
+/** 一排書：從 x 往右放，底部貼著 shelf。有 label 的，書背多一條標籤 */
+function books(x: number, shelf: number, row: Book[]) {
+  return row.map(([width, height, cover, label]) => {
+    const pieces = [{ color: cover, d: cut(x, shelf - height, width - 2, height, 1.2) }];
+    if (label) pieces.push({ color: label, d: cut(x + 3, shelf - height + 12, width - 8, 7, 0.6) });
+    x += width;
+    return pieces;
+  });
+}
+---
+
+<g class="lantern">
+  <circle class="c" cx="446" cy="208" r="30" />
+  <path class="ln" d="M418 198Q446 206 474 198M417 212Q446 221 475 212M424 225Q446 232 468 225" stroke="var(--g)" stroke-width="2.5" />
+  <path class="n" d={cut(434, 174, 24, 7, 0.8)} />
+  <path class="n" d={cut(434, 235, 24, 7, 0.8)} />
+</g>
+
+{/* 盆栽 */}
+<path class="r" d="M352 210L394 208L388 242L358 242Z" />
+<path class="n" d="M373 212C340 206 336 172 342 156C362 168 374 186 373 212Z" />
+<path class="n" d="M373 212C370 176 382 152 398 146C404 172 394 198 373 212Z" />
+<path class="n" d="M373 212C388 196 404 190 418 192C412 208 394 216 373 212Z" />
+
+{/* 書架 */}
+<path class="n" d={cut(330, 242, 200, 408, 2)} />
+{[252, 352, 452, 552].map((y) => <path class="d" d={cut(341, y, 178, 88, 1)} />)}
+
+{/* 第一層：最後一本斜靠著 */}
+{
+  books(346, 340, [[18, 70, 'r', 'c'], [14, 62, 'c'], [22, 76, 'o', 'n'], [16, 66, 'g'], [13, 72, 'c'], [20, 58, 'r'], [24, 74, 'g', 'r']])
+    .map((book) => <g class="book">{book.map(({ color, d }) => <path class={color} d={d} />)}</g>)
+}
+<path class="c" d={cut(484, 280, 14, 58, 1)} transform="rotate(14 496 340)" />
+
+{/* 第二層：右邊疊了三本 */}
+{
+  books(346, 440, [[26, 60, 'g', 'n'], [16, 72, 'r'], [16, 72, 'r'], [16, 72, 'r']])
+    .map((book) => <g class="book">{book.map(({ color, d }) => <path class={color} d={d} />)}</g>)
+}
+<path class="c" d={cut(430, 422, 76, 16)} />
+<path class="o" d={cut(436, 406, 64, 16)} />
+<path class="r" d={cut(442, 392, 54, 14)} />
+
+{/* 第三層：左邊是盒子 */}
+<path class="o" d="M354 540V496L396 494V540Z" />
+<path class="c" d={cut(354, 508, 42, 8, 0.6)} />
+{
+  books(404, 540, [[15, 74, 'c'], [20, 64, 'g'], [14, 70, 'r', 'g'], [18, 60, 'c'], [16, 76, 'o'], [14, 66, 'g']])
+    .map((book) => <g class="book">{book.map(({ color, d }) => <path class={color} d={d} />)}</g>)
+}
+
+{/* 第四層：兩個收納箱 */}
+<path class="r" d={cut(350, 574, 74, 64)} />
+<path class="c" d={cut(374, 592, 26, 8, 0.6)} />
+<path class="g" d={cut(434, 584, 76, 54)} />
+<path class="n" d={cut(459, 600, 26, 8, 0.6)} />

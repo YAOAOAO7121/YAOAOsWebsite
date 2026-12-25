@@ -1,0 +1,35 @@
+---
+// 七盞燈的光：硬邊的色塊，關著的時候縮在燈的位置（SPEC 3.2、3.3）
+import { entries } from '../../lib/room';
+
+const beams = entries.flatMap(({ id, beams }) => beams.map((beam) => ({ id, ...beam })));
+---
+
+{
+  beams.map(({ id, shape, color, lamp: [x, y] }) => (
+    <path
+      class:list={['beam', color, { on: id === 'game' }]}
+      data-light={id}
+      d={shape}
+      style={`transform-origin: ${x}px ${y}px`}
+    />
+  ))
+}
+
+<style>
+  .beam {
+    transform: scale(0);
+  }
+  .beam.on {
+    transform: scale(1);
+  }
+  /* 像紙扇一樣打開（SPEC 3.4） */
+  @media (prefers-reduced-motion: no-preference) {
+    .beam {
+      transition: transform 0.16s ease-in;
+    }
+    .beam.on {
+      transition: transform 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+// 晚上的小房間（SPEC 第 3 節），畫面以 docs/room-prototype.html 為準。
+// 同一張圖疊兩次：先鋪關燈版，再鋪光，最後鋪開燈版，只露出光照到的地方。
+// 每樣東西一個檔案，座標都是 1600 × 900；要換成手繪圖就改那一個檔案（SPEC 3.7）
+import { entries } from '../../lib/room';
+import Beams from './Beams.astro';
+import Chair from './Chair.astro';
+import Desk from './Desk.astro';
+import Foreground from './Foreground.astro';
+import About from './objects/about.astro';
+import Drawing from './objects/drawing.astro';
+import Game from './objects/game.astro';
+import Installation from './objects/installation.astro';
+import Learn from './objects/learn.astro';
+import Music from './objects/music.astro';
+import Video from './objects/video.astro';
+import Rug from './Rug.astro';
+import Spot from './Spot.astro';
+import Walls from './Walls.astro';
+import Window from './Window.astro';
+
+const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
+---
+
+<div class="scroller">
+  <svg class="room" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="夜晚的房間">
+    <mask id="light" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><Beams /></mask>
+
+    <Walls />
+    <Window />
+
+    <g class="night">
+      <Rug />
+      <Desk seed={876058649} />
+      {objects.map((Thing) => <Thing />)}
+    </g>
+    <Beams />
+    <g class="lit" mask="url(#light)">
+      <Rug />
+      <Desk seed={651434835} />
+      {objects.map((Thing) => <Thing />)}
+    </g>
+
+    {/* 椅子在書桌前面，要疊在開燈版的書桌上，所以自己一組 */}
+    <g class="night"><Chair /></g>
+    <g class="lit" mask="url(#light)"><Chair /></g>
+
+    {entries.map((entry) => <Spot {...entry} />)}
+    <Foreground />
+  </svg>
+</div>
+
+{/* 一開始停在書桌（SPEC 3.6）。要在畫面出現前就捲好，才不會先閃一下房間的最左邊 */}
+<script is:inline>
+  {
+    const scroller = document.currentScript.previousElementSibling;
+    const center = () => (scroller.scrollLeft = scroller.scrollWidth * 0.47 - scroller.clientWidth / 2);
+    center();
+    addEventListener('resize', center);
+  }
+</script>
+
+<script>
+  // 滑過或用 Tab 移到就亮，離開就熄；逛過的留著，電腦永遠開著（SPEC 3.4）
+  import { visited } from '../../lib/lights';
+
+  const scroller = document.querySelector('.scroller')!;
+  const room = document.querySelector('.room')!;
+  const spots = [...room.querySelectorAll<SVGAElement>('.spot')];
+  const panes = room.querySelectorAll('.pane');
+  let looking: Element | undefined;
+
+  function update() {
+    const seen = visited();
+    for (const spot of spots) {
+      const id = spot.dataset.id!;
+      const now = spot === looking;
+      spot.classList.toggle('now', now);
+      for (const beam of room.querySelectorAll(`[data-light="${id}"]`)) {
+        beam.classList.toggle('on', now || id === 'game' || seen.has(id));
+      }
+    }
+    panes.forEach((pane, i) => pane.classList.toggle('on', i < seen.size));
+  }
+  function look(spot?: Element) {
+    looking = spot;
+    update();
+  }
+
+  for (const spot of spots) {
+    spot.addEventListener('pointerenter', () => look(spot));
+    spot.addEventListener('pointerleave', () => look());
+    spot.addEventListener('blur', () => look());
+    spot.addEventListener('focus', () => {
+      look(spot);
+      if (spot.matches(':focus-visible')) spot.scrollIntoView({ inline: 'center', block: 'nearest' });
+    });
+    spot.addEventListener('click', () => look(spot)); // 觸控放開時燈會熄，換頁前讓它再亮著
+  }
+
+  // 視窗比房間窄時，一般滑鼠只有上下的滾輪：往下滾就往右看。按住 Ctrl 是縮放，不要攔
+  scroller.addEventListener(
+    'wheel',
+    (event) => {
+      const { deltaX, deltaY, ctrlKey } = event as WheelEvent;
+      if (!deltaX && !ctrlKey) scroller.scrollLeft += deltaY;
+    },
+    { passive: true },
+  );
+
+  update();
+  // 按上一頁回來、或在別的分頁逛過，都重看一次紀錄
+  addEventListener('pageshow', ({ persisted }) => persisted && look());
+  addEventListener('storage', update);
+</script>
+
+<style>
+  /* 房間和螢幕一樣高，比螢幕寬就左右滑（SPEC 3.6） */
+  .scroller {
+    height: 100dvh;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    background: var(--d); /* 超寬螢幕時，房間兩邊露出來的地方 */
+  }
+  @media (aspect-ratio < 16 / 9) {
+    .scroller {
+      overscroll-behavior-x: contain; /* 滑到底再滑一次，不要變成回上一頁 */
+    }
+  }
+  .room {
+    display: block;
+    /* 最寬到高的 2.9 倍，再寬的話地上的標籤會被切掉 */
+    width: max(177.8dvh, min(100%, 290dvh));
+    height: 100%;
+    margin: 0 auto;
+  }
+  /* 手機橫放、很扁的視窗：上面會切掉一截，頁首的字會疊在光上，所以鋪一條天花板的顏色 */
+  @media (aspect-ratio >= 9 / 4), (aspect-ratio >= 7 / 4) and (height < 525px) {
+    :global(header:has(+ #room)) {
+      background: var(--d);
+    }
+  }
+  @media (aspect-ratio >= 7 / 4) and (height < 525px) {
+    :global(header:has(+ #room)) {
+      padding-block: 4px;
+    }
+  }
+  mask {
+    mask-type: alpha; /* 只看光的形狀，不管顏色 */
+  }
+  .lit {
+    pointer-events: none;
+  }
+
+  /* 房間裡的東西用一個字母的 class 上色，對應 tokens.css；放在 .night 裡就變成夜晚藍 */
+  .room :global(.c) {
+    fill: var(--c);
+  }
+  .room :global(.g) {
+    fill: var(--g);
+  }
+  .room :global(.o) {
+    fill: var(--o);
+  }
+  .room :global(.r) {
+    fill: var(--r);
+  }
+  .room :global(.n) {
+    fill: var(--n);
+  }
+  .room :global(.d) {
+    fill: var(--d);
+  }
+  .room :global(.ln) {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
