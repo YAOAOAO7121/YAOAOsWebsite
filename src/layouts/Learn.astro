@@ -1,0 +1,186 @@
+---
+// 教學內頁：米黃底，像開著燈讀書，沒有裝飾動畫（SPEC 4.3、5.3）
+import { topicLabel } from '../i18n/ui';
+import { workSlug, type Article, type Work } from '../lib/content';
+import { url } from '../lib/url';
+import '../styles/prose.css';
+import Base from './Base.astro';
+
+interface Props {
+  article: Article;
+  /** 同系列的全部文章，照順序；不是系列文就是空的 */
+  series: Article[];
+  relatedWork?: Work;
+}
+const { article, series, relatedWork } = Astro.props;
+const { title, summary, topic, level, date, updated } = article.data;
+
+const at = series.findIndex(({ id }) => id === article.id);
+const previous = series[at - 1];
+const next = series[at + 1];
+
+const day = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long', timeZone: 'UTC' });
+const dates = [
+  { label: '日期', value: date },
+  { label: '更新', value: updated },
+];
+---
+
+<Base title={`${title}｜YAOAOAO`} description={summary} tone="paper">
+  <main>
+    <div class="head">
+      <h1>{title}</h1>
+      <p>{summary}</p>
+    </div>
+
+    <aside>
+      <dl>
+        <div><dt>主題</dt><dd><a href={url(`learn/#${topic}`)}>{topicLabel[topic]}</a></dd></div>
+        <div><dt>難度</dt><dd>{level}</dd></div>
+        {
+          dates.map(
+            ({ label, value }) =>
+              value && <div><dt>{label}</dt><dd><time datetime={value.toISOString().slice(0, 10)}>{day.format(value)}</time></dd></div>,
+          )
+        }
+        {relatedWork && <div><dt>作品</dt><dd><a href={url(`works/${workSlug(relatedWork)}/`)}>{relatedWork.data.title}</a></dd></div>}
+      </dl>
+      {
+        series.length > 0 && (
+          <nav aria-labelledby="series">
+            <h2 id="series">系列：{article.data.series}</h2>
+            <ol>
+              {series.map(({ id, data }) => (
+                <li>
+                  <a href={url(`learn/${id}/`)} aria-current={id === article.id ? 'page' : undefined}>{data.title}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </aside>
+
+    <article class="prose"><slot /></article>
+
+    {
+      (previous || next) && (
+        <nav class="turn" aria-label="系列的上一篇和下一篇">
+          {previous && <a rel="prev" href={url(`learn/${previous.id}/`)}><span>上一篇</span>{previous.data.title}</a>}
+          {next && <a rel="next" href={url(`learn/${next.id}/`)}><span>下一篇</span>{next.data.title}</a>}
+        </nav>
+      )
+    }
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* 0：程式碼框自己捲，不要撐開整頁 */
+    gap: 40px 26px;
+    padding: calc(var(--header) + 12px) 26px 96px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 68px);
+    line-height: 1.2;
+  }
+  .head p {
+    max-width: 30em;
+    margin: 0.6em 0 0;
+    font-size: clamp(18px, 1.6vw, 21px);
+  }
+  a {
+    color: var(--link);
+    text-underline-offset: 4px;
+  }
+
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    gap: 1.2em;
+  }
+  dt {
+    flex: none;
+    font-family: var(--font-title);
+  }
+  dd {
+    margin: 0;
+  }
+  aside nav {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 3px solid currentColor;
+  }
+  h2 {
+    margin: 0 0 0.4em;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+  ol {
+    margin: 0;
+    padding-left: 1.5em;
+  }
+  li {
+    padding: 0.2em 0;
+  }
+  ol a[aria-current] {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* 正在讀的這一篇：旁邊一條粗線，不只靠顏色分辨 */
+  ol li:has([aria-current]) {
+    padding-left: 0.5em;
+    border-left: 6px solid currentColor;
+  }
+
+  .turn {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 26px;
+  }
+  .turn a {
+    padding: 14px 0;
+    border-top: 3px solid var(--ink);
+    font-family: var(--font-title);
+    font-size: 23px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .turn a:hover {
+    text-decoration: underline;
+  }
+  .turn span {
+    display: block;
+    color: var(--ink);
+    font-size: 17px;
+  }
+
+  /* 桌機：資訊和系列目錄在左邊跟著捲，內文在右邊 */
+  @media (width >= 900px) {
+    main {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .head {
+      grid-column: 1 / -1;
+    }
+    aside {
+      position: sticky;
+      top: 26px;
+      align-self: start;
+      max-width: 26em;
+    }
+    .turn {
+      grid-column: 2;
+      max-width: 38em;
+    }
+  }
+  @media (max-width: 700px) {
+    main {
+      padding-inline: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+// 音樂：按播放才載入（SPEC 6.4）。檔案用 MP3 或 M4A
+// 內文裡直接寫：<AudioPlayer title="曲名" src="uploads/檔名.mp3" />
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  /** public 底下的路徑，或完整網址 */
+  src: string;
+}
+const { title, src } = Astro.props;
+---
+
+<figure>
+  <figcaption>{title}</figcaption>
+  <audio controls preload="none" src={/^(\/|https?:)/.test(src) ? src : url(src)} aria-label={title}></audio>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+    padding: 14px 0 18px;
+    border-top: 3px solid currentColor;
+  }
+  figcaption {
+    font-family: var(--font-title);
+    font-size: 20px;
+  }
+  audio {
+    display: block;
+    width: 100%;
+  }
+</style>

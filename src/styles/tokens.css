@@ -37,4 +37,30 @@
   --ink: var(--n);
   --link: var(--r-ink);
   --focus: var(--n);
+  --light: var(--g);
+}
+
+/* 作品分類的顏色，就是那盞燈的顏色（SPEC 3.1 的「分類頁底色」；繪圖用上面的 paper）。
+   --light 是疊在底色上的那塊光，只畫形狀 */
+[data-tone='gold'] {
+  --bg: var(--g);
+  --ink: var(--n);
+  --link: var(--n);
+  --focus: var(--n);
+  --light: var(--o);
+}
+[data-tone='orange'] {
+  --bg: var(--o);
+  --ink: var(--n);
+  --link: var(--n);
+  --focus: var(--n);
+  --light: var(--g);
+}
+/* 紅底只能放 24px 以上的米黃字 */
+[data-tone='red'] {
+  --bg: var(--r);
+  --ink: var(--c);
+  --link: var(--c);
+  --focus: var(--c);
+  --light: var(--o);
 }

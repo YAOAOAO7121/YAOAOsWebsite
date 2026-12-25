@@ -26,6 +26,10 @@ const current = (href: string) => (here === href ? 'page' : here.startsWith(href
 </header>
 
 <style>
+  /* 頁首疊在頁面最上面，內容自己留這麼多上邊距 */
+  :global(:root) {
+    --header: 80px;
+  }
   header {
     position: absolute;
     z-index: 30;
@@ -68,8 +72,16 @@ const current = (href: string) => (here === href ? 'page' : here.startsWith(href
   .lang {
     margin-left: auto;
   }
+  /* 紅底不能放小字，頁首改用深色底（SPEC 4.3） */
+  :global([data-tone='red']) header {
+    --link: var(--g);
+    background: var(--d);
+  }
 
   @media (max-width: 700px) {
+    :global(:root) {
+      --header: 66px;
+    }
     header {
       gap: 0 4px;
       padding: 11px 16px;

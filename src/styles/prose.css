@@ -1,0 +1,75 @@
+/* 內文排版：作品、教學、關於共用（SPEC 4.4） */
+.prose {
+  max-width: 38em; /* 每行最多 38 個中文字 */
+  overflow-wrap: break-word;
+}
+.prose > * {
+  margin: 0 0 1.2em;
+}
+.prose h2,
+.prose h3 {
+  line-height: 1.35;
+}
+.prose h2 {
+  margin-block: 2em 0.5em;
+  font-size: 30px;
+}
+.prose h3 {
+  margin-block: 1.6em 0.4em;
+  font-size: 23px;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+/* 只有標題、底下還沒寫的段落，整段不顯示（SPEC 5.2） */
+.prose h2:has(+ h2),
+.prose h2:last-child,
+.prose h3:is(:has(+ h3), :has(+ h2), :last-child) {
+  display: none;
+}
+.prose a {
+  color: var(--link);
+  text-underline-offset: 4px;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+/* 同一段裡放好幾張圖，就排成圖庫 */
+.prose p:has(> img + img) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.prose blockquote {
+  margin-left: 0;
+  padding-left: 1em;
+  border-left: 6px solid currentColor;
+}
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  background: var(--d);
+  color: var(--c);
+  font-family: var(--font-code);
+  font-size: 0.88em;
+}
+.prose table {
+  display: block;
+  overflow-x: auto; /* 寬表格自己捲，不要撐開整頁 */
+  border-collapse: collapse;
+}
+.prose :is(th, td) {
+  padding: 0.4em 1em 0.4em 0;
+  border-top: 3px solid currentColor;
+  text-align: left;
+  vertical-align: top;
+}
+.prose hr {
+  border: 0;
+  border-top: 3px solid currentColor;
+}

@@ -1,0 +1,211 @@
+---
+// 作品內頁：深藍底，讓影像跳出來。順序照 SPEC 5.2，沒有內容的段落整段不顯示
+import { getImage, Image } from 'astro:assets';
+import Tag from '../components/Tag.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import WorkTile from '../components/WorkTile.astro';
+import { categoryLabel, statusLabel } from '../i18n/ui';
+import type { Article, Work } from '../lib/content';
+import { url } from '../lib/url';
+import '../styles/prose.css';
+import '../styles/rows.css';
+import Base from './Base.astro';
+
+interface Props {
+  work: Work;
+  /** 寫到這件作品的教學 */
+  articles: Article[];
+  next?: Work;
+}
+const { work, articles, next } = Astro.props;
+const { title, summary, category, status, year, role, team, tools, links, video, cover, coverAlt } = work.data;
+const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg' }));
+---
+
+<Base title={`${title}｜YAOAOAO`} description={summary} image={preview?.src}>
+  <main>
+    <div class="head">
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      <ul class="tags" role="list">
+        <li><Tag text={categoryLabel[category]} href={url(`works/?c=${category}`)} /></li>
+        <li>{statusLabel[status]}</li>
+        <li>{year}</li>
+      </ul>
+    </div>
+
+    {
+      video ? (
+        <div class="hero">
+          <VideoEmbed url={video} title={title} cover={cover} />
+        </div>
+      ) : cover ? (
+        <div class="hero">
+          <Image src={cover} alt={coverAlt ?? title} widths={[640, 1280, 1920, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+        </div>
+      ) : null
+    }
+
+    <dl class="facts">
+      <div><dt>我的角色</dt><dd>{role}</dd></div>
+      {team.length > 0 && <div><dt>團隊</dt>{team.map((member) => <dd>{member}</dd>)}</div>}
+      {tools.length > 0 && <div><dt>工具</dt>{tools.map((tool) => <dd>{tool}</dd>)}</div>}
+      {links.length > 0 && <div><dt>連結</dt>{links.map((link) => <dd><a href={link.url}>{link.label}</a></dd>)}</div>}
+    </dl>
+
+    <div class="prose story"><slot /></div>
+
+    {
+      articles.length > 0 && (
+        <section class="articles">
+          <h2>相關教學</h2>
+          <ul class="rows" role="list">
+            {articles.map(({ id, data }) => <li><a href={url(`learn/${id}/`)}>{data.title}</a></li>)}
+          </ul>
+        </section>
+      )
+    }
+    {
+      next && (
+        <section class="next">
+          <h2>下一件作品</h2>
+          <WorkTile work={next} />
+        </section>
+      )
+    }
+  </main>
+</Base>
+
+<style>
+  main {
+    --side: 26px;
+    padding-top: var(--header);
+  }
+  .head,
+  .facts,
+  .story,
+  .articles,
+  .next h2 {
+    margin: 0;
+    padding-inline: var(--side);
+  }
+
+  .head {
+    padding-block: 12px 40px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 8vw, 112px);
+    line-height: 1.1;
+  }
+  .summary {
+    max-width: 30em;
+    margin: 0.7em 0 1em;
+    font-size: clamp(19px, 2vw, 24px);
+    line-height: 1.7;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-title);
+    font-size: 19px;
+  }
+
+  .hero {
+    background: var(--d);
+  }
+  .hero :global(img:not(.video *)) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 86dvh;
+    margin-inline: auto;
+  }
+  .hero :global(.video) {
+    max-width: calc(86dvh * 16 / 9);
+    margin-inline: auto;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 28px 26px;
+    padding-block: 40px;
+  }
+  .facts div {
+    padding-top: 12px;
+    border-top: 3px solid currentColor;
+  }
+  dt {
+    color: var(--g);
+    font-family: var(--font-title);
+    font-size: 19px;
+  }
+  dd {
+    margin: 0;
+  }
+  .facts a {
+    color: var(--link);
+    text-underline-offset: 4px;
+  }
+
+  .story {
+    box-sizing: content-box;
+    padding-block: 24px 72px;
+  }
+  .story > :global(h2) {
+    color: var(--g);
+  }
+
+  .articles {
+    padding-bottom: 72px;
+  }
+  .articles h2,
+  .next h2 {
+    margin: 0 0 0.6em;
+    font-size: 30px;
+    line-height: 1.35;
+  }
+  .next :global(.tile) {
+    height: clamp(320px, 44dvh, 460px);
+  }
+
+  /* 桌機：段落標題在左邊、內文在右邊，掃一眼就找得到想看的段落 */
+  @media (width >= 900px) {
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 26px;
+      align-items: first baseline;
+      max-width: none;
+    }
+    .story > :global(*) {
+      grid-column: 2;
+      max-width: 38em;
+    }
+    .story > :global(h2) {
+      grid-column: 1;
+      margin-block: 0;
+    }
+    .story > :global(h2:not(:first-child)),
+    .story > :global(h2:not(:first-child) + *) {
+      margin-top: 48px;
+    }
+    /* 圖片用滿整個寬度 */
+    .story > :global(p:has(> img)) {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+  }
+  @media (max-width: 700px) {
+    main {
+      --side: 16px;
+    }
+  }
+</style>

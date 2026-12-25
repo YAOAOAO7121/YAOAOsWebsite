@@ -7,8 +7,18 @@ export default defineConfig({
   site: 'https://yaoaoao7121.github.io',
   base: '/YAOAOsWebsite',
   trailingSlash: 'always',
+  image: { layout: 'constrained' }, // 每張圖都產生幾種大小，手機不用下載大圖
   integrations: [
-    expressiveCode({ themes: ['night-owl'] }), // 必須放在 mdx() 前面
+    // 必須放在 mdx() 前面
+    expressiveCode({
+      themes: ['night-owl'],
+      styleOverrides: {
+        borderRadius: '0',
+        codeFontFamily: 'var(--font-code)',
+        uiFontFamily: 'var(--font-body)',
+        frames: { shadowColor: 'transparent' }, // 不用陰影
+      },
+    }),
     mdx(),
     sitemap({ filter: (page) => !page.includes('/admin/') }),
   ],

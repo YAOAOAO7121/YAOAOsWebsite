@@ -1,0 +1,101 @@
+---
+// 教學總覽：依主題排，同系列的收在一起。還沒有文章的主題不顯示（SPEC 5.3）
+import { topicLabel } from '../../i18n/ui';
+import Base from '../../layouts/Base.astro';
+import { getArticles, inSeries, type Article } from '../../lib/content';
+import { url } from '../../lib/url';
+import '../../styles/rows.css';
+
+const articles = await getArticles();
+const topics = (Object.keys(topicLabel) as (keyof typeof topicLabel)[])
+  .map((id) => ({ id, groups: grouped(articles.filter(({ data }) => data.topic === id)) }))
+  .filter(({ groups }) => groups.length > 0);
+
+/** 不屬於系列的文章各自一組；同系列的收成一組，照第幾篇排 */
+function grouped(list: Article[]) {
+  const groups = Map.groupBy(list, ({ id, data }) => data.series ?? id);
+  return [...groups.values()].map((items) => {
+    const { series } = items[0].data;
+    return { series, items: series ? inSeries(items, series) : items };
+  });
+}
+---
+
+<Base title="教學｜YAOAOAO" description="我寫的教學和學習筆記。" tone="paper">
+  <main>
+    <h1>教學</h1>
+    {articles.length === 0 && <p class="empty">還沒有文章。</p>}
+    {
+      topics.map(({ id, groups }) => (
+        <section id={id}>
+          <h2>{topicLabel[id]}</h2>
+          <div>
+            {groups.map(({ series, items }) => {
+              const List = series ? 'ol' : 'ul';
+              return (
+                <>
+                  {series && <h3>系列：{series}</h3>}
+                  <List class="rows" role="list">
+                    {items.map(({ id, data }) => (
+                      <li>
+                        <a href={url(`learn/${id}/`)}>{data.title}</a>
+                        <span>{data.level}</span>
+                        <p>{data.summary}</p>
+                      </li>
+                    ))}
+                  </List>
+                </>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </main>
+</Base>
+
+<style>
+  main {
+    padding: calc(var(--header) + 12px) 26px 96px;
+  }
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: clamp(44px, 8vw, 112px);
+    line-height: 1.05;
+  }
+  .empty {
+    font-size: 24px;
+  }
+  section {
+    margin-top: 64px;
+  }
+  h2 {
+    margin: 0 0 0.7em;
+    font-size: 30px;
+    line-height: 1.35;
+  }
+  h3 {
+    margin: 0 0 0.5em;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+  .rows + h3 {
+    margin-top: 40px;
+  }
+  .rows p {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  @media (width >= 900px) {
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 26px;
+    }
+  }
+  @media (max-width: 700px) {
+    main {
+      padding-inline: 16px;
+    }
+  }
+</style>

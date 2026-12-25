@@ -1,0 +1,71 @@
+---
+// 一塊硬邊的光。五個分類各有自己的形狀，照原型 ITEMS 的 beams 換算成百分比；
+// 同一類的光左右偏一點，才不會每塊都一模一樣
+import type { Category } from '../i18n/ui';
+import { random } from '../lib/paper';
+
+interface Props {
+  category: Category;
+  seed: string;
+}
+const { category, seed } = Astro.props;
+const shift = (random(seed)() * 16 - 8).toFixed(1);
+---
+
+<span class="light" data-light={category} style={`translate: ${shift}% 0`} aria-hidden="true"></span>
+
+<style>
+  .light {
+    position: absolute;
+    inset: 0;
+    background: var(--light);
+    transform-origin: 50% 0; /* 光從燈的位置打開 */
+  }
+  /* 螢幕往外照的梯形 */
+  [data-light='game'] {
+    inset-inline: 12% 8%;
+    transform-origin: 50% 30%;
+    clip-path: polygon(17% 3%, 85% 0, 100% 100%, 0 100%);
+  }
+  /* 吊燈 */
+  [data-light='installation'] {
+    inset-inline: 18% 10%;
+    clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+  }
+  /* 投影機的光束，打在布幕上 */
+  [data-light='video'] {
+    inset-inline: 10%;
+    background: var(--c);
+    clip-path: polygon(45% 0, 55% 0, 100% 24%, 98% 100%, 2% 100%, 0 24%);
+  }
+  /* 音箱震出來的兩層半圓 */
+  [data-light='music'] {
+    transform-origin: 58% 100%;
+    clip-path: ellipse(38% 92% at 58% 100%);
+  }
+  [data-light='music']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    clip-path: ellipse(22% 54% at 58% 100%);
+  }
+  /* 桌燈的小三角 */
+  [data-light='drawing'] {
+    inset: 22% 26% 0 14%;
+    clip-path: polygon(27% 0, 50% 6%, 100% 100%, 0 100%);
+  }
+
+  /* 滑過或用 Tab 移到：光像紙扇一樣重新打開（SPEC 3.4）。只有海報會動，作品內頁不放動畫（SPEC 3.10） */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.poster a:hover) .light,
+    :global(.poster a:focus-visible) .light {
+      animation: open 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+  @keyframes open {
+    from {
+      scale: 0;
+    }
+  }
+</style>

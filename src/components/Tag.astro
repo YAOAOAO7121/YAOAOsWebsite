@@ -1,0 +1,56 @@
+---
+// 標籤：和房間裡的標籤同一種（深底米黃字），所以放在任何顏色上都讀得到。
+// 有 href 就是連結；現在這一頁、或滑過時反白
+import { cut } from '../lib/paper';
+
+interface Props {
+  text: string;
+  href?: string;
+  current?: boolean;
+}
+const { text, href, current } = Astro.props;
+const Element = href ? 'a' : 'span';
+---
+
+<Element class="tag" href={href} aria-current={current ? 'page' : undefined}>
+  {/* 剪角放在裡面這層，外面的聚焦框才不會被剪掉 */}
+  <span class="paper" style={`clip-path: ${cut(text)}`}>{text}</span>
+</Element>
+
+<style>
+  .tag {
+    display: inline-flex;
+    color: var(--c);
+    font-family: var(--font-title);
+    font-size: 17px;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .paper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px;
+    border: 3px solid var(--d);
+    background: var(--d);
+  }
+  a .paper {
+    /* 觸控範圍至少 44 × 44px */
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 11px;
+  }
+  /* :global 的兩行：標籤放在別的連結裡（例如作品色塊），跟著那個連結反白 */
+  a:hover,
+  a[aria-current],
+  :global(a:hover) .tag,
+  :global(a:focus-visible) .tag {
+    color: var(--n);
+  }
+  a:hover .paper,
+  a[aria-current] .paper,
+  :global(a:hover) .tag .paper,
+  :global(a:focus-visible) .tag .paper {
+    background: var(--c);
+  }
+</style>

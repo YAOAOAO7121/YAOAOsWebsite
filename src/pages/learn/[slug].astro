@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import AudioPlayer from '../../components/AudioPlayer.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import LearnLayout from '../../layouts/Learn.astro';
+import { getArticles, getWorks, inSeries, workSlug } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  const works = await getWorks();
+  return articles.map((article) => {
+    const { series, relatedWork } = article.data;
+    return {
+      params: { slug: article.id },
+      props: {
+        article,
+        series: series ? inSeries(articles, series) : [],
+        relatedWork: works.find((work) => workSlug(work) === relatedWork),
+      },
+    };
+  });
+}
+
+const { Content } = await render(Astro.props.article);
+---
+
+<LearnLayout {...Astro.props}>
+  {/* 內文裡可以直接用的元件，不用自己 import */}
+  <Content components={{ AudioPlayer, VideoEmbed }} />
+</LearnLayout>

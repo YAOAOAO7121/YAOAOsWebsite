@@ -12,8 +12,10 @@ interface Props {
   tone?: 'dark' | 'paper';
   /** 這一頁的英文版路徑，沒有就不填 */
   enPath?: string;
+  /** 分享到社群時的預覽圖 */
+  image?: string;
 }
-const { title, description, tone = 'dark', enPath } = Astro.props;
+const { title, description, tone = 'dark', enPath, image } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -29,6 +31,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
   </head>
   <body>
     <Header enPath={enPath} />
