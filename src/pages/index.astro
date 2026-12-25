@@ -15,12 +15,35 @@ import Base from '../layouts/Base.astro';
     <LightTransition />
   </Fragment>
   <button slot="header" id="leave" type="button">走出房間</button>
+  {/* 靜音鈕：喇叭，有聲音是兩道波，靜音是一個叉 */}
+  <button slot="header" id="mute" type="button" aria-label="靜音" aria-pressed="false">
+    <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true">
+      <path fill="currentColor" d="M1 8L6 8.5L14 2L13.5 22L6 16L1.5 16.5Z" />
+      <path class="line on" d="M18 8.5Q20.5 12 18 15.5M22 5Q27 12 22 19" />
+      <path class="line off" d="M18 8L26 16M26 8L18 16" />
+    </svg>
+  </button>
   <main id="room" tabindex="-1">
     <h1 class="sr-only">YAOAOAO 的房間</h1>
     <Room />
   </main>
   <Entrance />
 </Base>
+
+<script>
+  import { isMuted, setMuted } from '../lib/sound';
+
+  const mute = document.getElementById('mute')!;
+  function show() {
+    mute.ariaPressed = String(isMuted());
+    document.documentElement.classList.toggle('muted', isMuted()); // 小鍵盤的小燈看這個
+  }
+  mute.addEventListener('click', () => {
+    setMuted(!isMuted());
+    show();
+  });
+  show();
+</script>
 
 <style>
   /* 進門後焦點會移到房間，讓 Tab 從這裡開始；它不是按鈕，不用聚焦框 */
@@ -31,20 +54,40 @@ import Base from '../layouts/Base.astro';
     padding-inline: 4px; /* 和旁邊的連結一樣寬鬆 */
   }
   /* 已經在門口、或沒有 JavaScript 時，不需要這個按鈕 */
-  :global(.at-door) #leave {
+  :global(.at-door) :is(#leave, #mute) {
     visibility: hidden;
   }
   @media (scripting: none) {
-    #leave {
+    #leave,
+    #mute {
       display: none;
     }
   }
-  /* 手機的頁首放不下，改放在地板的左下角 */
-  @media (max-width: 480px) {
-    #leave {
+  #mute {
+    align-self: center;
+  }
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  [aria-pressed='true'] .on,
+  [aria-pressed='false'] .off {
+    display: none;
+  }
+  /* 手機的頁首放不下，改放在地板的左下角和右下角 */
+  @media (max-width: 520px) {
+    #leave,
+    #mute {
       position: fixed;
       bottom: 0;
+    }
+    #leave {
       left: 12px;
+    }
+    #mute {
+      right: 12px;
     }
   }
 </style>

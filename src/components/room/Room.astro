@@ -19,6 +19,8 @@ import Music from './objects/music.astro';
 import Video from './objects/video.astro';
 import Rug from './Rug.astro';
 import Spot from './Spot.astro';
+import Keyboard from './toys/Keyboard.astro';
+import KeyboardInHand from './toys/KeyboardInHand.astro';
 import Screwdriver from './toys/Screwdriver.astro';
 import Switch from './toys/Switch.astro';
 import Walls from './Walls.astro';
@@ -74,6 +76,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     {!blackout && entries.map((entry) => <Spot {...entry} />)}
     {/* 可以亂碰的小東西（SPEC 3.5）。不能碰到入口的範圍；按 Tab 時排在入口後面 */}
     {!blackout && <Switch />}
+    {!blackout && <Keyboard />}
     {!blackout && <Screwdriver />}
     {!blackout && <Doodle />}
     <Foreground />
@@ -81,7 +84,8 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 </div>
 
 {/* 一開始停在書桌（SPEC 3.6）；從某一頁回來，就停在那一類的燈。
-    要在畫面出現前就捲好，才不會先閃一下房間的最左邊 */}
+    要在畫面出現前就捲好，才不會先閃一下房間的最左邊。
+    它抓的是前一個元素，所以要緊接在 .scroller 後面 */}
 <script is:inline define:vars={{ site: url('') }}>
   const scroller = document.currentScript.previousElementSibling;
   let x = 752;
@@ -98,9 +102,12 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   addEventListener('resize', center);
 </script>
 
+{!blackout && <KeyboardInHand />}
+
 {!blackout && <script>
   // 滑過或用 Tab 移到：燈亮、物件開始動、塗鴉小人跑過來。離開就熄，逛過的留著，電腦永遠開著（SPEC 3.4）
   import { doodle } from '../../lib/doodle';
+  import { keyboard } from '../../lib/keyboard';
   import { lamps, turnOff, turnOn, visited } from '../../lib/lights';
   import { screwdriver } from '../../lib/screwdriver';
 
@@ -114,6 +121,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   const toys = [...room.querySelectorAll<SVGGElement>('.toy')];
   const lightSwitch = toys.find(({ dataset }) => dataset.toy === 'switch')!;
   let looking: Element | undefined;
+  let glow: string | undefined; // 玩具是那一類的東西，碰它時跟著亮的燈
   let asleep = new Set<string>(); // 進門後還沒亮回來的燈
 
   /** 七盞都留著，開關才算是開的；電腦永遠亮著，不用看它 */
@@ -129,7 +137,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
       spot.classList.toggle('now', now);
       for (const thing of room.querySelectorAll(`[data-thing="${id}"]`)) thing.classList.toggle('act', now);
       for (const beam of room.querySelectorAll(`[data-light="${id}"]`)) {
-        beam.classList.toggle('on', now || id === 'game' || (kept.has(id) && !asleep.has(id)));
+        beam.classList.toggle('on', now || id === glow || id === 'game' || (kept.has(id) && !asleep.has(id)));
       }
     }
   }
@@ -143,8 +151,9 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     const label = spot.querySelector('text')!;
     return Number(label.getAttribute('x')) + label.textContent.length * 12 + 48;
   }
-  function look(spot?: Element) {
+  function look(spot?: Element, light?: string) {
     looking = spot;
+    glow = light;
     update();
     man.look(spot && beside(spot));
   }
@@ -176,16 +185,16 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     spot.addEventListener('click', () => look(spot)); // 觸控放開時燈會熄，換頁前讓它再亮著
   }
 
-  // 碰到玩具時小人也會跑過來看，不過不會亮哪一盞燈
+  // 碰到玩具時小人也會跑過來看。只有合成器會亮燈，它是「音樂」的東西
   for (const toy of toys) {
     const button = toy.querySelector('button')!;
     const watch = () => {
-      look();
+      look(undefined, toy.dataset.glow);
       man.look(Number(toy.dataset.stand));
     };
     toy.addEventListener('pointerenter', watch);
     toy.addEventListener('pointerleave', () => look());
-    button.addEventListener('blur', () => look());
+    button.addEventListener('blur', () => room.querySelector('.toy:hover') || look()); // 換按旁邊的琴鍵時，燈不要閃
     button.addEventListener('focus', () => {
       if (!button.matches(':focus-visible')) return;
       watch();
@@ -201,6 +210,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     update();
   });
 
+  keyboard(main, calm);
   screwdriver(toys.find(({ dataset }) => dataset.toy === 'screwdriver')!, calm);
 
   // 滑到小人身上，有燈留著的話他會問要不要關；點一下全部關掉，只留電腦。

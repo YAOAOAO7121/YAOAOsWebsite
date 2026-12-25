@@ -64,7 +64,7 @@ export const entries: readonly Entry[] = [
   {
     id: 'music',
     href: 'works/?c=music',
-    hit: [985, 440, 240, 260],
+    hit: [985, 544, 240, 156], // 音箱和標籤；上面的合成器是玩具
     tag: [1110, 700],
     beams: [
       { shape: 'M950 650A160 232 0 0 1 1270 650Z', color: 'r', lamp: [1110, 600] },

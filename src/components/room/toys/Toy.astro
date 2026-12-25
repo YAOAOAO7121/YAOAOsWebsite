@@ -2,6 +2,8 @@
 // 可以亂碰的小東西共用的外殼（SPEC 3.5）：一個看不見的 <button> 蓋住點得到的範圍，圖案畫在它上面。
 // SVG 裡不能直接放 <button>，所以包一層 foreignObject。
 // Safari 會把 foreignObject 裡有 position、transform、opacity 的東西畫錯位置，按鈕不要加這些
+import type { EntryId } from '../../../lib/room';
+
 interface Props {
   id: string;
   /** 報讀軟體念的名字 */
@@ -10,11 +12,13 @@ interface Props {
   hit: readonly [x: number, y: number, width: number, height: number];
   /** 有人碰它時，塗鴉小人跑去站的地方 */
   stand: number;
+  /** 碰它時跟著亮的燈，它是那一類的東西才有 */
+  light?: EntryId;
 }
-const { id, label, hit: [x, y, width, height], stand } = Astro.props;
+const { id, label, hit: [x, y, width, height], stand, light } = Astro.props;
 ---
 
-<g class="toy" data-toy={id} data-stand={stand}>
+<g class="toy" data-toy={id} data-stand={stand} data-glow={light}>
   <foreignObject x={x} y={y} width={width} height={height}>
     <button type="button" aria-label={label}></button>
   </foreignObject>

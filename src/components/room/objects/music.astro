@@ -25,10 +25,12 @@ const delays = [0, 0.24, 0.48, 0.72, 0.24, 0.48, 0, 0.72, 0.48, 0.24]; // 每個
 <circle class="n" cx="1092" cy="574" r="4" />
 <circle class="r" cx="1106" cy="574" r="4" />
 
-{/* 合成器 */}
-<path class="n" d={cut(1008, 496, 204, 42, 2)} />
-{whiteKeys.map((d, i) => <path class="c key" d={d} style={`animation-delay: ${delays[i]}s`} />)}
-{[0, 1, 3, 4, 5, 7, 8].map((i) => <path class="d" d={cut(1034 + i * key, 504, 8, 13, 0.4)} />)}
+{/* 合成器：可以彈，按鈕在 toys/Keyboard.astro */}
+<g class="synth">
+  <path class="n" d={cut(1008, 496, 204, 42, 2)} />
+  {whiteKeys.map((d, i) => <path class="c key" d={d} style={`animation-delay: ${delays[i]}s`} />)}
+  {[0, 1, 3, 4, 5, 7, 8].map((i) => <path class="d sharp" d={cut(1034 + i * key, 504, 8, 13, 0.4)} />)}
+</g>
 
 {/* 沒收好的線 */}
 <path class="ln" d="M1200 496C1212 470 1224 486 1216 510" stroke="var(--r)" stroke-width="5" />
@@ -53,6 +55,15 @@ const delays = [0, 0.24, 0.48, 0.72, 0.24, 0.48, 0, 0.72, 0.48, 0.24]; // 每個
   }
   :global(.act) .second {
     animation-delay: 0.48s;
+  }
+  /* 有人彈的時候（src/lib/keyboard.ts） */
+  .down {
+    fill: var(--g);
+    transform: translateY(5px);
+  }
+  /* 手機上被拿到眼前了，只剩架子 */
+  :global(.holding) .synth {
+    visibility: hidden;
   }
   @keyframes key {
     0%,

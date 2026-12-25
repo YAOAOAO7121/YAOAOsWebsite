@@ -1,0 +1,161 @@
+---
+// 手機上拿到眼前的合成器，後面墊著「音樂」的紅光；點旁邊就放回去。
+// 它是一般的網頁元素，不在 SVG 裡，程式在 src/lib/keyboard.ts
+import { notes } from '../../../lib/notes';
+import { cut } from '../../../lib/paper';
+
+// 一格是一個白鍵，右上角可能有一個黑鍵
+const cells = notes.flatMap((note, i) => (note.black ? [] : [{ note, sharp: notes[i + 1]?.black ? notes[i + 1] : undefined }]));
+---
+
+<div class="hand" role="group" aria-label="合成器" hidden>
+  <div class="light" style={`clip-path: ${cut('紅光')}`}>
+    <div class="body" style={`clip-path: ${cut('合成器')}`}>
+      <svg class="grille" viewBox="0 0 58 12" aria-hidden="true"><path d="M3 0V12M16 0V12M29 0V12M42 0V12M55 0V12" /></svg>
+      <span class="pilot"></span>
+      <div class="keys">
+        {cells.map(({ note, sharp }) => (
+          <div class="cell">
+            <button class="white" type="button" aria-label={note.name} style={`clip-path: ${cut(note.name)}`}></button>
+            {sharp && <button class="black" type="button" aria-label={sharp.name}><span style={`clip-path: ${cut(sharp.name)}`}></span></button>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hand {
+    position: fixed;
+    z-index: 20; /* 蓋住房間，在頁首和靜音鈕下面 */
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    padding: 12px;
+    touch-action: manipulation;
+  }
+  .hand[hidden] {
+    display: none;
+  }
+  .light {
+    width: min(100%, 640px);
+    padding: 10px;
+    background: var(--r);
+    animation: lift 0.24s steps(4);
+  }
+  .body {
+    position: relative;
+    padding: 34px 10px 12px;
+    background: var(--n);
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  .grille,
+  .pilot {
+    position: absolute;
+    top: 12px;
+    height: 12px;
+  }
+  .grille {
+    left: 18px;
+    width: 58px;
+    stroke: var(--r);
+    stroke-width: 5;
+  }
+  .pilot {
+    right: 20px;
+    width: 12px;
+    border-radius: 50%;
+    background: var(--g);
+  }
+  :global(.muted) .pilot {
+    background: var(--d);
+  }
+  .keys {
+    --tall: min(136px, 30dvh);
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .cell {
+    position: relative;
+    flex: 0 0 10%;
+    height: var(--tall);
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .white {
+    width: 100%;
+    height: 100%;
+    background: var(--c);
+  }
+  /* 黑鍵畫得比較窄，按得到的範圍還是 44px，跨在兩個白鍵中間 */
+  .black {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: -22px;
+    width: 44px;
+    height: max(48%, 44px);
+  }
+  .black span {
+    display: block;
+    width: 30px;
+    height: 100%;
+    margin: auto;
+    background: var(--d);
+  }
+  .white:focus-visible,
+  .black:focus-visible span {
+    outline: 5px solid var(--n);
+    outline-offset: -9px;
+  }
+  .black:focus-visible span {
+    outline-color: var(--g);
+    outline-offset: -5px;
+  }
+  .down {
+    transform: translateY(6px);
+  }
+  .white.down,
+  .black.down span {
+    background: var(--g);
+  }
+  /* 直放手機：上移一點，不擋到下面的「走出房間」和靜音鈕 */
+  @media (max-width: 520px) {
+    .hand {
+      padding: 8px 8px 52px;
+    }
+    .light {
+      padding: 7px;
+    }
+    .body {
+      padding-inline: 6px;
+    }
+    /* 十個白鍵排不下 44px，分成上下兩排：Do 到 Sol、La 到高音 Mi */
+    .keys {
+      --tall: min(124px, 17dvh);
+    }
+    .cell {
+      flex-basis: 20%;
+    }
+    .cell:nth-child(5) .black {
+      right: 0; /* 升 Sol 在第一排最右邊，不要凸出去 */
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .light {
+      animation: none;
+    }
+  }
+</style>
