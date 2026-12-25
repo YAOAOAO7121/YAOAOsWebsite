@@ -19,6 +19,7 @@ import Music from './objects/music.astro';
 import Video from './objects/video.astro';
 import Rug from './Rug.astro';
 import Spot from './Spot.astro';
+import Switch from './toys/Switch.astro';
 import Walls from './Walls.astro';
 import Window from './Window.astro';
 
@@ -70,6 +71,8 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     {!blackout && <g class="lit" mask="url(#light)"><Chair /></g>}
 
     {!blackout && entries.map((entry) => <Spot {...entry} />)}
+    {/* 可以亂碰的小東西（SPEC 3.5）。不能碰到入口的範圍；按 Tab 時排在入口後面 */}
+    {!blackout && <Switch />}
     {!blackout && <Doodle />}
     <Foreground />
   </svg>
@@ -96,7 +99,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 {!blackout && <script>
   // 滑過或用 Tab 移到：燈亮、物件開始動、塗鴉小人跑過來。離開就熄，逛過的留著，電腦永遠開著（SPEC 3.4）
   import { doodle } from '../../lib/doodle';
-  import { lamps, turnOff, visited } from '../../lib/lights';
+  import { lamps, turnOff, turnOn, visited } from '../../lib/lights';
 
   const main = document.getElementById('room')!;
   const scroller = document.querySelector<HTMLElement>('.scroller')!;
@@ -105,11 +108,18 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const figure = room.querySelector<SVGGElement>('.doodle')!;
   const man = doodle(figure, calm);
+  const toys = [...room.querySelectorAll<SVGGElement>('.toy')];
+  const lightSwitch = toys.find(({ dataset }) => dataset.toy === 'switch')!;
   let looking: Element | undefined;
   let asleep = new Set<string>(); // 進門後還沒亮回來的燈
 
+  /** 七盞都留著，開關才算是開的；電腦永遠亮著，不用看它 */
+  const allOn = (kept = lamps()) => spots.every(({ dataset }) => dataset.id === 'game' || kept.has(dataset.id!));
+
   function update() {
     const kept = lamps();
+    lightSwitch.classList.toggle('on', allOn(kept));
+    lightSwitch.querySelector('button')!.ariaPressed = String(allOn(kept));
     for (const spot of spots) {
       const id = spot.dataset.id!;
       const now = spot === looking;
@@ -162,6 +172,31 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     });
     spot.addEventListener('click', () => look(spot)); // 觸控放開時燈會熄，換頁前讓它再亮著
   }
+
+  // 碰到玩具時小人也會跑過來看，不過不會亮哪一盞燈
+  for (const toy of toys) {
+    const button = toy.querySelector('button')!;
+    const watch = () => {
+      look();
+      man.look(Number(toy.dataset.stand));
+    };
+    toy.addEventListener('pointerenter', watch);
+    toy.addEventListener('pointerleave', () => look());
+    button.addEventListener('blur', () => look());
+    button.addEventListener('focus', () => {
+      if (!button.matches(':focus-visible')) return;
+      watch();
+      button.scrollIntoView({ inline: 'center', block: 'nearest' });
+    });
+  }
+
+  // 電燈開關：沒有全亮就全部打開，全亮了就全部關掉，只留電腦（SPEC 3.4）
+  lightSwitch.addEventListener('click', () => {
+    if (allOn()) turnOff();
+    else turnOn(spots.map(({ dataset }) => dataset.id!));
+    asleep = new Set();
+    update();
+  });
 
   // 滑到小人身上，有燈留著的話他會問要不要關；點一下全部關掉，只留電腦。
   // 觸控沒有滑過，所以第一下先問，第二下才關

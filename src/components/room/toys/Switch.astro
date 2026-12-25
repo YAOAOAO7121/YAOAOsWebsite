@@ -1,0 +1,40 @@
+---
+// 電燈開關：裝在左邊的側牆上，全部開／全部關（SPEC 3.4），程式在 Room.astro。
+// 牆是斜的，所以左邊比較靠近鏡頭、比較高。那裡沒有燈，底板用夜晚藍，會動的撥桿用米黃
+import Toy from './Toy.astro';
+---
+
+<Toy id="switch" label="全部的燈" hit={[0, 346, 124, 136]} stand={299}>
+  <path class="edge" fill="var(--night-c)" d="M40 377L83 370L85 449L38 471Z" />
+  <circle fill="var(--night-n)" cx="61" cy="385" r="3" />
+  <path fill="var(--night-n)" d="M52 398L71 395L72 433L51 438Z" />
+  {/* 關著的時候亮一顆橘色的小燈，暗暗的也找得到 */}
+  <circle class="pilot" cx="61" cy="450" r="4.5" />
+  <path class="lever" d="M59 409L95 406L97 422L60 423Z" />
+</Toy>
+
+<style>
+  .pilot {
+    fill: var(--o);
+  }
+  /* 往下是關，往上是開。啪一下，三格就到 */
+  .lever {
+    fill: var(--c);
+    transform: rotate(34deg);
+    transform-origin: 62px 416px;
+    transition: transform 0.1s steps(3);
+  }
+  /* 滑到時先動一點點 */
+  :global([data-toy='switch']:hover) .lever {
+    transform: rotate(22deg);
+  }
+  :global([data-toy='switch'].on) .lever {
+    transform: rotate(-34deg);
+  }
+  :global([data-toy='switch'].on:hover) .lever {
+    transform: rotate(-22deg);
+  }
+  :global([data-toy='switch'].on) .pilot {
+    fill: var(--night-n);
+  }
+</style>

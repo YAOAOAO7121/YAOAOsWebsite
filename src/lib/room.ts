@@ -20,7 +20,7 @@ export const entries: readonly Entry[] = [
   {
     id: 'about',
     href: 'about/',
-    hit: [120, 130, 190, 570],
+    hit: [125, 130, 185, 570], // 左邊 124 以內留給側牆上的電燈開關
     tag: [215, 700],
     beams: [
       { shape: 'M164 158L268 158L300 650L104 650Z', color: 'g', lamp: [215, 150] },
