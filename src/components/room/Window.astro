@@ -1,17 +1,43 @@
 ---
-// 下雨的窗戶。沒有燈會照到它，所以直接用夜晚藍。
+// 下雨的窗戶，點一下雨就停（SPEC 3.5，按鈕在 toys/Weather.astro）。沒有燈會照到它，所以直接用夜晚藍。
 // 對面大樓的窗，每逛過一類就多亮一扇（SPEC 3.4），順序就是這裡的順序
 const panes = [[652, 232], [668, 232], [652, 254], [668, 254], [784, 214], [784, 236], [800, 236]];
 const rain = Array.from({ length: 34 }, (_, i) => `M${640 + ((i * 37) % 200)} ${70 + ((i * 53) % 250)}l-4 13`).join('');
+const stars = [[668, 136], [713, 130], [742, 133], [789, 132], [743, 192], [791, 187]];
+
+interface Props {
+  /** 停電：只是一張圖，沒有會走的時鐘 */
+  blackout?: boolean;
+}
+const { blackout } = Astro.props;
 ---
 
 <path d="M628 112L826 109L828 318L626 320Z" fill="var(--night-c)" />
 
 {/* 窗外：超出窗框的部分會被切掉 */}
-<svg x="640" y="122" width="174" height="184" viewBox="640 122 174 184">
+<svg class="outside" x="640" y="122" width="174" height="184" viewBox="640 122 174 184">
   <rect x="640" y="122" width="174" height="184" fill="var(--night-d)" />
   <circle cx="764" cy="160" r="20" fill="var(--c)" />
   <circle cx="755" cy="154" r="17" fill="var(--night-d)" />
+  {!blackout && (
+    <>
+      {stars.map(([x, y], i) => (
+        <path
+          class="star"
+          d={`M${x} ${y - 6}L${x + 1.6} ${y - 1.6}L${x + 5.5} ${y}L${x + 1.4} ${y + 1.6}L${x} ${y + 6.5}L${x - 1.6} ${y + 1.4}L${x - 6} ${y}L${x - 1.4} ${y - 1.6}Z`}
+          style={`transform-origin: ${x}px ${y}px; transition-delay: ${i * 0.06}s`}
+        />
+      ))}
+      {/* 鐘樓，時針和分針由程式轉到台灣現在的時間 */}
+      <path d="M667 306L669 150L690 131L712 149L713 306Z" fill="var(--night-city)" />
+      <g class="clock" transform="translate(690 172)">
+        <path fill="var(--g)" d="M-1 -19L10 -16L17 -8L19 2L15 12L6 18L-5 18.5L-14 13L-19 3L-17 -8L-10 -16Z" />
+        <path class="ln" d="M0 -16V-14M16 0H14M0 16V14M-16 0H-14" />
+        <path class="ln hour" d="M0 2V-8" />
+        <path class="ln minute" d="M0 3V-13" />
+      </g>
+    </>
+  )}
   <path d="M640 306V218L686 216V262L716 260V306ZM742 306V250L770 248V198L814 196V306Z" fill="var(--night-city)" />
   {panes.map(([x, y]) => <rect class="pane" x={x} y={y} width="10" height="13" />)}
   <path class="rain" d={rain} stroke="var(--night-c)" stroke-width="2.5" />
@@ -31,6 +57,34 @@ const rain = Array.from({ length: 34 }, (_, i) => `M${640 + ((i * 37) % 200)} ${
   @keyframes rain {
     to {
       transform: translate(-14px, 46px);
+    }
+  }
+  /* 晴朗的夜晚：雨停了，星星一顆一顆冒出來 */
+  .clear .rain {
+    display: none;
+  }
+  .star {
+    fill: var(--c);
+    transform: scale(0);
+  }
+  .clear .star {
+    transform: none;
+    transition: transform 0.15s steps(3);
+  }
+  .clock .ln {
+    stroke: var(--n);
+    stroke-width: 2;
+  }
+  .clock .hour {
+    stroke-width: 4;
+  }
+  .clock .minute {
+    stroke-width: 2.5;
+  }
+  /* 沒有 JavaScript 就沒有指針 */
+  @media (scripting: none) {
+    .clock {
+      display: none;
     }
   }
   .pane {

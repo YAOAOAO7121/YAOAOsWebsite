@@ -1,0 +1,35 @@
+---
+// 窗戶的按鈕，和滑到時跳出來的時間（SPEC 3.5）。圖在 Window.astro，程式在 src/lib/weather.ts
+import Toy from './Toy.astro';
+---
+
+<Toy id="window" label="窗戶" hit={[628, 104, 200, 220]} stand={820}>
+  <path class="edge" fill="none" d="M628 112L826 109L828 318L626 320Z" />
+  <g class="time">
+    <path fill="var(--d)" d="M647 270L808 267L806 309L649 311Z" />
+    <text x="727" y="298"></text>
+  </g>
+</Toy>
+
+<style>
+  .time {
+    transform: scale(0);
+    transform-origin: 727px 289px;
+    transition: transform 0.12s steps(3);
+  }
+  :global([data-toy='window']:is(:hover, :has(button:focus-visible))) .time {
+    transform: none;
+  }
+  text {
+    fill: var(--c);
+    font-family: var(--font-title);
+    font-size: 24px;
+    text-anchor: middle;
+  }
+  /* 手機橫放時房間很小，放大才有 14px，和入口的標籤一樣 */
+  @media (max-width: 933px) and (max-height: 524px) {
+    :global([data-toy='window']:is(:hover, :has(button:focus-visible))) .time {
+      transform: scale(1.65);
+    }
+  }
+</style>
