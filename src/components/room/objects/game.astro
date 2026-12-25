@@ -1,17 +1,111 @@
 ---
 // 遊戲與互動：書桌上的老電腦、馬克杯
-import { scissors } from '../../../lib/paper';
+import { getNow } from '../../../lib/content';
+import { scissors, wrap } from '../../../lib/paper';
+
+const { onScreen } = await getNow();
+let title = onScreen && wrap(onScreen.data.title, 5.7);
+if (title?.length === 2 && title[1].length === 1) title = wrap(onScreen!.data.title, 4.7); // 不要只剩一個字掉到第二行
+if (title && title.length > 2) title.splice(1, Infinity, `${title[1].slice(0, -1)}…`); // 螢幕只放得下兩行
 
 const cut = scissors(1697815001); // 原型畫到這裡的種子，角才會剪得一樣
 ---
 
-{/* 電腦：底座、外殼、螢幕、螢幕上的字、電源燈 */}
+{/* 電腦：底座、外殼、螢幕、螢幕上正在放的作品、乒乓、電源燈 */}
 <path class="c" d={cut(676, 484, 72, 16)} />
 <path class="c" d="M646 380L804 376L808 484L642 487Z" />
 <path class="n" d="M660 391L790 388L792 470L658 472Z" />
-<path class="ln screen" d="M676 412H716M676 428H740M676 444H700" stroke="var(--g)" stroke-width="4" />
+{
+  title ? (
+    <g class="g screen">
+      <path d="M671 399L684 406L671 413Z" />
+      <text x="690" y="411.5" font-size="15">正在放</text>
+      {title.map((line, i) => (
+        <text x="671" y={435 + i * 24} font-size="20">
+          {line}
+        </text>
+      ))}
+    </g>
+  ) : (
+    <path class="ln screen" d="M676 412H716M676 428H740M676 444H700" stroke="var(--g)" stroke-width="4" />
+  )
+}
+<g class="pong">
+  <path class="r left" d="M668 418h7v26h-7z" />
+  <path class="g right" d="M776 418h7v26h-7z" />
+  <circle class="c ball" cx="725" cy="431" r="6" />
+</g>
 <circle class="r" cx="786" cy="479" r="3.5" />
 
 {/* 馬克杯 */}
 <path class="r" d="M612 470H640V500H614Z" />
 <path class="ln" d="M612 476Q600 478 603 488T613 492" stroke="var(--r)" stroke-width="4" />
+<path class="ln steam" d="M620 462Q616 452 622 446T620 432M631 462Q627 454 632 448T631 438" stroke="var(--c)" stroke-width="4" />
+
+<style>
+  text {
+    font-family: var(--font-title);
+  }
+  /* 滑到時：螢幕自己打起乒乓，馬克杯冒煙（SPEC 3.10） */
+  .pong,
+  :global(.act) .screen {
+    visibility: hidden;
+  }
+  :global(.act) .pong {
+    visibility: visible;
+  }
+  :global(.act) .left {
+    animation: paddle 1.5s steps(9) infinite alternate;
+  }
+  :global(.act) .right {
+    animation: paddle 1.5s steps(9) -0.75s infinite alternate;
+  }
+  :global(.act) .ball {
+    animation:
+      ball-x 1.5s steps(18) infinite alternate,
+      ball-y 0.85s steps(10) infinite alternate;
+  }
+  .steam {
+    opacity: 0;
+  }
+  :global(.act) .steam {
+    animation: steam 1.4s steps(7) infinite;
+  }
+  @keyframes paddle {
+    from {
+      transform: translateY(-14px);
+    }
+    to {
+      transform: translateY(14px);
+    }
+  }
+  @keyframes ball-x {
+    from {
+      translate: -46px 0;
+    }
+    to {
+      translate: 46px 0;
+    }
+  }
+  @keyframes ball-y {
+    from {
+      transform: translateY(-26px);
+    }
+    to {
+      transform: translateY(26px);
+    }
+  }
+  @keyframes steam {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 // 關於頁：米黃底深藍字（SPEC 4.3）。文字先沿用舊站的自介，改這裡就好
+import LightTransition from '../components/LightTransition.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/prose.css';
 import '../styles/rows.css';
@@ -13,6 +14,7 @@ const contacts = [
 ---
 
 <Base title="關於我｜YAOAOAO" description="林士恩 Shi-en Lin，在新竹學習科技藝術的學生。" tone="paper" enPath="en/about/">
+  <LightTransition slot="head" />
   <main>
     <h1>關於我</h1>
     <p class="name">林士恩 Shi-en Lin</p>

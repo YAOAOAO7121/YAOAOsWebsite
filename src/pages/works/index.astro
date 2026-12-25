@@ -1,6 +1,7 @@
 ---
 // 作品列表。「全部」和五個分類各是一張拼好的海報，都在這一頁裡，由網址的 ?c= 決定看哪一張，
 // 所以重新整理、上一頁、直接貼連結都會停在同一個分類。沒有 JavaScript 時看到全部作品
+import LightTransition from '../../components/LightTransition.astro';
 import Poster from '../../components/Poster.astro';
 import { categoryLabel, type Category } from '../../i18n/ui';
 import Base from '../../layouts/Base.astro';
@@ -12,6 +13,7 @@ const categories = Object.keys(categoryLabel) as Category[];
 ---
 
 <Base title="作品｜YAOAOAO" description="我做過的遊戲、裝置、影像、音樂和繪圖。">
+  <LightTransition slot="head" />
   {/* 在畫面出現前就選好分類，才不會先閃一下全部作品 */}
   <script is:inline define:vars={{ categoryLabel, categoryTone }}>
     const view = new URLSearchParams(location.search).get('c');

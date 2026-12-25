@@ -33,9 +33,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {/* 要在畫面出現前執行的東西 */}
+    <slot name="head" />
   </head>
   <body>
-    <Header enPath={enPath} />
+    <Header enPath={enPath}><slot name="header" /></Header>
     <slot />
   </body>
 </html>

@@ -24,8 +24,18 @@ const rain = Array.from({ length: 34 }, (_, i) => `M${640 + ((i * 37) % 200)} ${
 <path d="M602 94L852 90V101L602 105Z" fill="var(--night-n)" />
 
 <style>
+  /* 雨一直在下（SPEC 3.10） */
+  .rain {
+    animation: rain 0.7s steps(6) infinite;
+  }
+  @keyframes rain {
+    to {
+      transform: translate(-14px, 46px);
+    }
+  }
   .pane {
     fill: var(--night-trim);
+    transition: fill 0.1s steps(1);
   }
   .pane.on {
     fill: var(--g);

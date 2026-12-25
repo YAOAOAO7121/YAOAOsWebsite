@@ -1,5 +1,6 @@
 ---
 // 教學總覽：依主題排，同系列的收在一起。還沒有文章的主題不顯示（SPEC 5.3）
+import LightTransition from '../../components/LightTransition.astro';
 import { topicLabel } from '../../i18n/ui';
 import Base from '../../layouts/Base.astro';
 import { getArticles, inSeries, type Article } from '../../lib/content';
@@ -22,6 +23,7 @@ function grouped(list: Article[]) {
 ---
 
 <Base title="教學｜YAOAOAO" description="我寫的教學和學習筆記。" tone="paper">
+  <LightTransition slot="head" />
   <main>
     <h1>教學</h1>
     {articles.length === 0 && <p class="empty">還沒有文章。</p>}

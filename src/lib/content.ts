@@ -1,5 +1,5 @@
 // 讀作品和教學。頁面一律從這裡拿，草稿和排序的規則才會一致
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
 export type Work = CollectionEntry<'works'>;
 export type Article = CollectionEntry<'learn'>;
@@ -18,6 +18,14 @@ export async function getWorks(): Promise<Work[]> {
 
 /** 作品的網址代號：id "<slug>/zh" 去掉語言 */
 export const workSlug = (work: Work) => work.id.replace(/\/(zh|en)$/, '');
+
+/** 房間現在的樣子：門牌、便條、電腦上正在放的作品 */
+export async function getNow() {
+  const { status, note, onScreen } = (await getEntry('room', 'now'))!.data;
+  const works = await getWorks();
+  // 沒選、或選到的作品還是草稿，就是 undefined
+  return { status, note, onScreen: works.find((work) => workSlug(work) === onScreen) };
+}
 
 /** 教學：新的在前 */
 export async function getArticles(): Promise<Article[]> {

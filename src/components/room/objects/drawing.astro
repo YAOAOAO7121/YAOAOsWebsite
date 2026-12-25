@@ -3,6 +3,14 @@
 import { scissors } from '../../../lib/paper';
 
 const cut = scissors(2037209625); // 原型畫到這裡的種子，角才會剪得一樣
+
+// 素描本上的塗鴉。重新畫一遍時，每一筆切成 16 段，一段一段出現；start 是第幾秒開始畫這一筆
+const STEPS = 16;
+const strokes = [
+  { d: 'M862 486C858 458 878 446 890 454C906 464 902 488 884 488C874 488 870 478 878 474', color: 'r', width: 4, start: 0 },
+  { d: 'M906 484L912 452L920 484M908 474H918', color: 'n', width: 3.5, start: 0.5 },
+  { d: 'M858 494H918', color: 'o', width: 3.5, start: 0.9 },
+];
 ---
 
 {/* 桌燈 */}
@@ -14,11 +22,58 @@ const cut = scissors(2037209625); // 原型畫到這裡的種子，角才會剪�
 {/* 素描本和上面的塗鴉 */}
 <path class="c" d="M846 440L924 434L930 499L842 500Z" />
 <path class="ln" d="M852 440v-6M866 439v-6M880 438v-6M894 437v-6M908 436v-6" stroke="var(--n)" stroke-width="3.5" />
-<path class="ln" d="M862 486C858 458 878 446 890 454C906 464 902 488 884 488C874 488 870 478 878 474" stroke="var(--r)" stroke-width="4" />
-<path class="ln" d="M906 484L912 452L920 484M908 474H918" stroke="var(--n)" stroke-width="3.5" />
-<path class="ln" d="M858 494H918" stroke="var(--o)" stroke-width="3.5" />
+{
+  strokes.map(({ d, color, width, start }) =>
+    Array.from({ length: STEPS }, (_, i) => (
+      <path
+        class="ln stroke"
+        d={d}
+        pathLength={STEPS}
+        stroke={`var(--${color})`}
+        stroke-width={width}
+        stroke-dasharray={`1 ${STEPS}`}
+        stroke-dashoffset={-i}
+        style={`animation-duration: ${(start + ((i + 1) * 1.5) / STEPS).toFixed(2)}s`}
+      />
+    )),
+  )
+}
 
 <g class="pencil">
   <path class="g" d="M914 494L952 462L958 469L920 500Z" />
   <path class="n" d="M914 494L920 500L910 503Z" />
 </g>
+
+<style>
+  /* 滑到時：鉛筆把圖重新畫一遍（SPEC 3.10）。每一段先藏起來，輪到它才出現 */
+  :global(.act) .stroke {
+    animation-name: wait;
+  }
+  :global(.act) .pencil {
+    animation: scribble 1.9s steps(18);
+  }
+  @keyframes wait {
+    from,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes scribble {
+    0%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: translate(-32px, -34px);
+    }
+    35% {
+      transform: translate(-4px, -46px);
+    }
+    55% {
+      transform: translate(-40px, -22px);
+    }
+    75% {
+      transform: translate(-12px, -14px);
+    }
+  }
+</style>

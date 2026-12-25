@@ -24,3 +24,29 @@ const cut = scissors(594937205); // 原型畫到這裡的種子，角才會剪�
   <path class="n" d="M-6 140L30 104L72 130L138 98L222 134V140Z" />
   <path class="ln bird" d="M92 28Q100 18 106 28Q112 18 120 28" stroke="var(--n)" stroke-width="4" />
 </svg>
+
+<style>
+  /* 滑到時：太陽從山後升起，鳥飛過（SPEC 3.10） */
+  :global(.act) .sun {
+    animation: sun 2.6s steps(20) infinite alternate;
+  }
+  :global(.act) .bird {
+    animation: bird 2.6s steps(20) infinite;
+  }
+  @keyframes sun {
+    from {
+      transform: translate(-46px, 62px);
+    }
+    to {
+      transform: translate(34px, -6px);
+    }
+  }
+  @keyframes bird {
+    from {
+      transform: translate(120px, 20px);
+    }
+    to {
+      transform: translate(-120px, -14px);
+    }
+  }
+</style>

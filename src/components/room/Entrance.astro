@@ -1,0 +1,258 @@
+---
+// 房門口：走廊、門、門牌（SPEC 3.8），樣子和時間點照 docs/room-prototype.html。
+// <html> 有 at-door 才看得到，那是 index.astro 在畫面出現前加上的，所以沒有 JavaScript 就直接看到房間。
+// 門後面就是真正的房間，不是另外一張圖
+import { doorSign } from '../../i18n/ui';
+import { getNow } from '../../lib/content';
+
+const { status } = await getNow();
+const sign = doorSign[status];
+---
+
+<div class="hall">
+  <div class="camera">
+    <div class="doorway">
+      <button class="leaf" type="button" aria-label={`推門進來。門牌：${sign}`}>
+        <svg viewBox="0 0 300 600" aria-hidden="true">
+          <path fill="var(--o)" d="M0 0H300V600H0Z" />
+          <path fill="var(--r)" d="M34 330L267 327L265 560L36 562Z" />
+          <path fill="var(--o)" d="M48 344L253 341L251 547L50 549Z" />
+          <path fill="var(--r)" d="M34 36L266 34L267 296L35 298Z" />
+          <path fill="var(--o)" d="M48 50L252 48L253 282L49 284Z" />
+          <path fill="var(--c)" d="M72 74L229 70L231 122L70 124Z" />
+          <text x="150" y="107" font-size="27">YAOAOAO</text>
+          <g class="sign">
+            <path d="M104 206L150 170L196 206" fill="none" stroke="var(--n)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="150" cy="170" r="6" />
+            <path d="M80 206L221 203L219 256L82 258Z" />
+            <text class="words" x="150" y="239" font-size="22">{sign}</text>
+          </g>
+          <circle fill="var(--g)" cx="270" cy="313" r="13" />
+          <circle cx="270" cy="313" r="5" />
+          <text class="push" x="150" y="455" font-size="26">推門進來</text>
+        </svg>
+      </button>
+      <div class="jamb"></div>
+    </div>
+    <div class="floor"></div>
+    <div class="spill"></div>
+  </div>
+</div>
+
+{/* 站在門口時，按 Tab 不會跑進房間（SPEC 3.8） */}
+<script is:inline>
+  if (document.documentElement.classList.contains('at-door')) document.getElementById('room').inert = true;
+</script>
+
+<script>
+  // 進出房門。房間裡的燈和小人在 Room.astro，用 wake、leave 兩個事件通知
+  const root = document.documentElement;
+  const room = document.getElementById('room')!;
+  const door = document.querySelector<HTMLButtonElement>('.leaf')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 同一次瀏覽只推一次門
+  const entered = () => {
+    try {
+      return sessionStorage.getItem('yao-entered') !== null;
+    } catch {
+      return false;
+    }
+  };
+  const remember = () => {
+    try {
+      sessionStorage.setItem('yao-entered', '1');
+    } catch {
+      // 瀏覽器不給存也沒關係，只是下次還會看到門
+    }
+  };
+
+  function inside() {
+    root.classList.remove('at-door', 'entering');
+    room.inert = false;
+  }
+
+  door.addEventListener('click', () => {
+    if (root.classList.contains('entering')) return;
+    remember();
+    root.classList.add('entering');
+    setTimeout(() => room.dispatchEvent(new Event('wake')), calm.matches ? 0 : 700);
+    setTimeout(
+      () => {
+        inside();
+        room.focus({ preventScroll: true });
+      },
+      calm.matches ? 0 : 1250,
+    );
+  });
+
+  document.getElementById('leave')!.addEventListener('click', () => {
+    root.classList.add('at-door');
+    room.inert = true;
+    room.dispatchEvent(new Event('leave'));
+    door.focus({ preventScroll: true });
+  });
+
+  // 在門口直接點頁首的作品、教學、關於：等一下回來就在房間裡，不用再推門
+  document.querySelector('header nav')!.addEventListener('click', remember);
+  addEventListener('pageshow', ({ persisted }) => {
+    if (!persisted || !root.classList.contains('at-door') || !entered()) return;
+    inside();
+    room.dispatchEvent(new Event('wake'));
+  });
+</script>
+
+<style>
+  .hall {
+    display: none;
+  }
+  :global(.at-door) .hall {
+    display: block;
+    position: fixed;
+    z-index: 10; /* 蓋住房間，但在頁首下面 */
+    inset: 0;
+    overflow: hidden;
+  }
+  /* 走進去就是整個走廊放大，門框從兩邊過去 */
+  .camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 56%;
+  }
+  .doorway {
+    position: absolute;
+    bottom: 13%;
+    left: 50%;
+    height: min(70dvh, 150vw);
+    aspect-ratio: 1 / 2;
+    translate: -50% 0;
+    perspective: 1500px;
+  }
+  /* 走廊的牆：一圈很粗的邊，中間挖空的就是門洞 */
+  .doorway::before {
+    content: '';
+    position: absolute;
+    inset: -100vmax;
+    border: 100vmax solid var(--d);
+  }
+  .jamb {
+    position: absolute;
+    z-index: 2;
+    inset: -16px -16px 0;
+    border: 17px solid var(--night-trim); /* 往內多蓋 1px，房間的光才不會從縫裡漏出來 */
+    border-bottom: 0;
+    pointer-events: none;
+  }
+  .floor {
+    position: absolute;
+    right: -50%;
+    bottom: -60%;
+    left: -50%;
+    height: 73%;
+    background: var(--night-d);
+  }
+  /* 從門縫灑到走廊地上的光 */
+  .spill {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(35dvh, 75vw);
+    height: 13%;
+    translate: -50% 0;
+    background: var(--g);
+    clip-path: polygon(0 0, 100% 0, 103% 7%, -3% 7%);
+  }
+  .leaf {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform-origin: left center;
+    cursor: pointer;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--n);
+  }
+  text {
+    font-family: var(--font-title);
+    text-anchor: middle;
+  }
+  .words {
+    fill: var(--g);
+  }
+  .sign {
+    transform-origin: 150px 176px;
+  }
+
+  /* 滑過或用 Tab 移到：門微微推開，看得到裡面有光 */
+  .leaf:hover,
+  .leaf:focus-visible {
+    transform: rotateY(17deg);
+  }
+  .hall:has(.leaf:hover) .spill,
+  .hall:has(.leaf:focus-visible) .spill {
+    clip-path: polygon(0 0, 100% 0, 118% 45%, 40% 45%);
+  }
+  /* 聚焦框就是門框 */
+  .leaf:focus-visible {
+    outline: none;
+  }
+  :global(html:not(.entering)) .leaf:focus-visible + .jamb {
+    border-color: var(--focus);
+  }
+
+  /* 推開門走進去，共 1.25 秒 */
+  :global(.entering) .leaf {
+    transform: rotateY(84deg);
+  }
+  :global(.entering) .hall .spill {
+    clip-path: polygon(0 0, 100% 0, 140% 100%, -40% 100%);
+  }
+  :global(.entering) .camera {
+    transform: scale(4.8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf {
+      transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    .spill {
+      transition: clip-path 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    .sign {
+      animation: idle 3.2s steps(10) infinite;
+    }
+    :global(.entering) .leaf {
+      transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    :global(.entering) .hall .spill {
+      transition: clip-path 0.5s ease-out;
+    }
+    :global(.entering) .camera {
+      transition: transform 0.85s 0.4s cubic-bezier(0.6, 0, 0.4, 1);
+    }
+  }
+  @keyframes idle {
+    0%,
+    100% {
+      transform: rotate(-2.5deg);
+    }
+    50% {
+      transform: rotate(2.5deg);
+    }
+  }
+
+  /* 手機橫放時門很小，只把字放大（和房間的標籤一樣，SPEC 3.6） */
+  @media (max-height: 524px) {
+    .push {
+      font-size: 36px;
+    }
+    .words {
+      font-size: 30px;
+    }
+  }
+</style>

@@ -11,8 +11,8 @@
 </g>
 
 <style>
-  /* 不能擋到入口的點擊 */
   .foreground {
-    pointer-events: none;
+    pointer-events: none; /* 不能擋到入口的點擊 */
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1); /* 跟著滑鼠偏一點點，見 Room.astro */
   }
 </style>

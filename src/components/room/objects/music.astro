@@ -5,7 +5,12 @@ import { scissors } from '../../../lib/paper';
 const cut = scissors(830972093); // 原型畫到這裡的種子，角才會剪得一樣
 const key = 17.6; // 每個琴鍵的間隔
 const whiteKeys = Array.from({ length: 10 }, (_, i) => cut(1022 + i * key, 506, 15.5, 22, 0.5)); // 原型先剪白鍵，才剪其他的
+const delays = [0, 0.24, 0.48, 0.72, 0.24, 0.48, 0, 0.72, 0.48, 0.24]; // 每個白鍵第幾秒按下去
 ---
+
+{/* 音箱震出來的圓圈，平常看不到。不管有沒有開燈都是米黃 */}
+<circle class="ln ring" cx="1110" cy="604" r="74" stroke="var(--chalk)" stroke-width="6" />
+<circle class="ln ring second" cx="1110" cy="604" r="74" stroke="var(--chalk)" stroke-width="6" />
 
 {/* 交叉的琴架 */}
 <path class="ln" d="M1034 536L1186 648M1186 536L1034 648" stroke="var(--n)" stroke-width="9" />
@@ -22,8 +27,59 @@ const whiteKeys = Array.from({ length: 10 }, (_, i) => cut(1022 + i * key, 506, 
 
 {/* 合成器 */}
 <path class="n" d={cut(1008, 496, 204, 42, 2)} />
-{whiteKeys.map((d) => <path class="c key" d={d} />)}
+{whiteKeys.map((d, i) => <path class="c key" d={d} style={`animation-delay: ${delays[i]}s`} />)}
 {[0, 1, 3, 4, 5, 7, 8].map((i) => <path class="d" d={cut(1034 + i * key, 504, 8, 13, 0.4)} />)}
 
 {/* 沒收好的線 */}
 <path class="ln" d="M1200 496C1212 470 1224 486 1216 510" stroke="var(--r)" stroke-width="5" />
+
+<style>
+  /* 滑到時：琴鍵自己彈，音箱震出圓圈（SPEC 3.10） */
+  .cone {
+    transform-origin: 1110px 610px;
+  }
+  .ring {
+    transform-origin: 1110px 604px;
+    opacity: 0;
+  }
+  :global(.act) .key {
+    animation: key 0.96s steps(2) infinite;
+  }
+  :global(.act) .cone {
+    animation: cone 0.48s steps(3) infinite;
+  }
+  :global(.act) .ring {
+    animation: ring 0.96s steps(6) infinite;
+  }
+  :global(.act) .second {
+    animation-delay: 0.48s;
+  }
+  @keyframes key {
+    0%,
+    24% {
+      transform: translateY(5px);
+    }
+    25%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes cone {
+    0% {
+      transform: scale(1.14);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes ring {
+    0% {
+      opacity: 1;
+      transform: scale(0.55);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+  }
+</style>

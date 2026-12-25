@@ -22,6 +22,8 @@ const current = (href: string) => (here === href ? 'page' : here.startsWith(href
   <nav aria-label="主選單">
     {links.map(({ label, href }) => <a href={href} aria-current={current(href)}>{label}</a>)}
   </nav>
+  {/* 只有某一頁才有的按鈕，例如首頁的「走出房間」 */}
+  <slot />
   <a class="lang" href={url(enPath)} hreflang="en" aria-label="中／EN，切換到英文版"><span class="now">中</span>／EN</a>
 </header>
 
@@ -48,18 +50,25 @@ const current = (href: string) => (here === href ? 'page' : here.startsWith(href
     display: flex;
     gap: inherit;
   }
-  a {
+  a,
+  header :global(button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     /* 觸控範圍至少 44 × 44px */
     min-width: 44px;
     min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
     color: inherit;
+    font: inherit;
     text-decoration: none;
+    cursor: pointer;
     pointer-events: auto;
   }
-  a:hover {
+  a:hover,
+  header :global(button:hover) {
     color: var(--link);
   }
   a[aria-current],

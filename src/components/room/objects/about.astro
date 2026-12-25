@@ -48,3 +48,46 @@ const cut = scissors(7); // 原型畫到這裡的種子，角才會剪得一樣
 {/* 鞋子 */}
 <path class="n" d="M150 650V634L166 632L172 641L190 643V650Z" />
 <path class="n" d="M200 650V634L216 632L222 641L240 643V650Z" />
+
+<style>
+  /* 滑到時：照片和大衣晃一下（SPEC 3.10） */
+  .photo {
+    transform-origin: 178px 206px;
+  }
+  .coat {
+    transform-origin: 182px 360px;
+  }
+  :global(.act) .photo {
+    animation: photo 1.1s steps(8);
+  }
+  :global(.act) .coat {
+    animation: coat 1.1s steps(7) 0.1s;
+  }
+  @keyframes photo {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(16deg);
+    }
+    45% {
+      transform: rotate(-11deg);
+    }
+    70% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes coat {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    30% {
+      transform: rotate(4deg);
+    }
+    65% {
+      transform: rotate(-3deg);
+    }
+  }
+</style>

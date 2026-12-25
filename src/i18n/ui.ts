@@ -17,6 +17,13 @@ export const categoryLabel: Record<Category, string> = {
 // 房間裡七個入口的標籤：五個分類，加上關於我和教學（SPEC 3.1）
 export const entryLabel = { about: '關於我', learn: '教學', ...categoryLabel };
 
+// 門上的牌子（SPEC 3.8）
+export const doorSign: Record<CollectionEntry<'room'>['data']['status'], string> = {
+  in: '我在房間',
+  out: '出門了',
+  busy: '趕作業中',
+};
+
 export const statusLabel: Record<Status, string> = {
   done: '完成',
   wip: '製作中',

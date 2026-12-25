@@ -1,0 +1,87 @@
+---
+// 換頁：從房間點進去，光從那盞燈放大成一頁；回到房間，再縮回那盞燈（SPEC 3.10）。
+// 用瀏覽器內建的跨頁轉場（View Transition）：入口還是真的連結，瀏覽器載好下一頁，才用圓形把它掀開。
+// 不支援的瀏覽器、減少動態效果時，就直接換頁。首頁和房間通往的頁面，都要在 <head> 放這一個
+import { url } from '../lib/url';
+---
+
+<script is:inline define:vars={{ home: url('') }}>
+  const root = document.documentElement;
+  const isHome = location.pathname === home;
+  const KEY = 'yao-light'; // 離開房間時，光從畫面的哪裡放大
+  let clicked;
+
+  const goesTo = (link, target) => new URL(link.href.baseVal ?? link.href, location.href).href === target;
+  /** 通往某一頁的入口在畫面的哪裡：剛剛點的那個，不然就是那盞燈的標籤，再不然是頁首的連結 */
+  function lamp(target) {
+    const links = [clicked, ...document.querySelectorAll('.spot'), ...document.querySelectorAll('header nav a')];
+    const link = links.find((link) => link && goesTo(link, target));
+    if (!link) return;
+    const box = () => (link.querySelector('.tag') ?? link).getBoundingClientRect();
+    if (box().right < 0 || box().left > innerWidth) link.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const { x, y, width, height } = box();
+    return { x: x + width / 2, y: y + height / 2 };
+  }
+  function store(point) {
+    try {
+      point ? sessionStorage.setItem(KEY, JSON.stringify(point)) : sessionStorage.removeItem(KEY);
+    } catch {}
+  }
+  function take() {
+    try {
+      return JSON.parse(sessionStorage.getItem(KEY));
+    } catch {
+    } finally {
+      store();
+    }
+  }
+
+  addEventListener('click', ({ target }) => (clicked = target.closest('a')), true);
+  addEventListener('pageswap', ({ activation }) => store(isHome && activation?.entry && lamp(activation.entry.url)));
+  addEventListener('pagereveal', ({ viewTransition }) => {
+    clicked = undefined;
+    const light = isHome ? lamp(window.navigation?.activation?.from?.url ?? document.referrer) : take();
+    if (!viewTransition) return;
+    viewTransition.ready.catch(() => {}); // 轉場被跳過時會丟出錯誤，那是正常的
+    if (!light) return viewTransition.skipTransition(); // 和房間無關的換頁，不加動態
+    root.style.setProperty('--light-x', `${light.x}px`);
+    root.style.setProperty('--light-y', `${light.y}px`);
+    root.dataset.swap = isHome ? 'close' : 'open';
+    viewTransition.finished.finally(() => delete root.dataset.swap);
+  });
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  [data-swap='open']::view-transition-new(root) {
+    animation: grow 0.55s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+  [data-swap='close']::view-transition-old(root) {
+    z-index: 1;
+    animation: shrink 0.4s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+  @keyframes grow {
+    from {
+      clip-path: circle(0 at var(--light-x) var(--light-y));
+    }
+    to {
+      clip-path: circle(150vmax at var(--light-x) var(--light-y));
+    }
+  }
+  @keyframes shrink {
+    from {
+      clip-path: circle(150vmax at var(--light-x) var(--light-y));
+    }
+    to {
+      clip-path: circle(0 at var(--light-x) var(--light-y));
+    }
+  }
+</style>

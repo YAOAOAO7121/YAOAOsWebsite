@@ -6,7 +6,7 @@ const cut = scissors(1486216834); // 原型畫到這裡的種子，角才會剪�
 const holes = Array.from({ length: 40 }, (_, i) => ({ cx: 1288 + (i % 10) * 19.5, cy: 334 + Math.floor(i / 10) * 38 }));
 const drivers = [
   { x: 1308, y: 480, turn: 9, grip: 'r' },
-  { x: 1364, y: 492, turn: -8, grip: 'g' },
+  { x: 1364, y: 492, turn: -8, grip: 'g', reverse: true }, // 中間這把轉的方向相反
   { x: 1426, y: 500, turn: 7, grip: 'r' },
 ];
 ---
@@ -36,13 +36,15 @@ const drivers = [
   stroke-width="4"
 />
 {
-  drivers.map(({ x, y, turn, grip }) => (
-    <g class="driver" transform={`translate(${x} ${y}) rotate(${turn})`}>
-      <path class={grip} d={cut(-30, -7, 34, 14, 1)} />
-      <path class="n" d={cut(-24, -7, 4, 14, 0.3)} />
-      <path class="n" d={cut(-14, -7, 4, 14, 0.3)} />
-      <path class="n" d={cut(4, -3, 34, 6, 0.5)} />
-      <path class="n" d="M38 -5L46 -2V2L38 5Z" />
+  drivers.map(({ x, y, turn, grip, reverse }) => (
+    <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+      <g class:list={['driver', { reverse }]}>
+        <path class={grip} d={cut(-30, -7, 34, 14, 1)} />
+        <path class="n" d={cut(-24, -7, 4, 14, 0.3)} />
+        <path class="n" d={cut(-14, -7, 4, 14, 0.3)} />
+        <path class="n" d={cut(4, -3, 34, 6, 0.5)} />
+        <path class="n" d="M38 -5L46 -2V2L38 5Z" />
+      </g>
     </g>
   ))
 }
@@ -58,3 +60,72 @@ const drivers = [
 <path class="ln" d="M1296 610H1368M1332 590V650" stroke="var(--r)" stroke-width="4" />
 <path class="r" d={cut(1384, 606, 64, 44, 2)} />
 <path class="n" d={cut(1384, 606, 64, 12, 1)} />
+
+<style>
+  /* 滑到時：吊燈晃，螺絲起子轉三下、突然反轉、卡住抖（SPEC 3.10） */
+  .pendant {
+    transform-origin: 1376px 70px;
+  }
+  :global(.act) .pendant {
+    animation: pendant 1.6s steps(12);
+  }
+  :global(.act) .driver {
+    animation: twist 2.4s steps(3) infinite;
+  }
+  :global(.act) .reverse {
+    animation-direction: reverse;
+  }
+  @keyframes pendant {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(4deg);
+    }
+    50% {
+      transform: rotate(-3deg);
+    }
+    75% {
+      transform: rotate(1.6deg);
+    }
+  }
+  /* 34% 反轉、50% 之後卡住抖：這幾格直接跳過去 */
+  @keyframes twist {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    12% {
+      transform: translateX(-7px);
+    }
+    24% {
+      transform: translateX(-14px);
+    }
+    34% {
+      transform: translateX(-21px);
+      animation-timing-function: steps(1);
+    }
+    38% {
+      transform: translateX(9px);
+    }
+    46% {
+      transform: translateX(14px);
+      animation-timing-function: steps(1);
+    }
+    50%,
+    58% {
+      transform: translateX(11px);
+      animation-timing-function: steps(1);
+    }
+    54%,
+    62% {
+      transform: translateX(15px);
+      animation-timing-function: steps(1);
+    }
+    66%,
+    92% {
+      transform: translateX(13px);
+    }
+  }
+</style>

@@ -1,12 +1,50 @@
 ---
-// 首頁：晚上的小房間。門和進門從階段 4 開始加
+// 首頁：先站在房門口，推開門走進晚上的小房間（SPEC 第 3 節）
+import LightTransition from '../components/LightTransition.astro';
+import Entrance from '../components/room/Entrance.astro';
 import Room from '../components/room/Room.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="YAOAOAO 的房間" description="一間晚上的小房間，也是我的工作室。" enPath="en/">
-  <main id="room">
+  <Fragment slot="head">
+    {/* 這次瀏覽還沒推過門，就先站在門口。要在畫面出現前執行，才不會先閃一下房間（SPEC 3.8） */}
+    <script is:inline>
+      try { if (!sessionStorage.getItem('yao-entered')) document.documentElement.classList.add('at-door'); } catch {}
+    </script>
+    <LightTransition />
+  </Fragment>
+  <button slot="header" id="leave" type="button">走出房間</button>
+  <main id="room" tabindex="-1">
     <h1 class="sr-only">YAOAOAO 的房間</h1>
     <Room />
   </main>
+  <Entrance />
 </Base>
+
+<style>
+  /* 進門後焦點會移到房間，讓 Tab 從這裡開始；它不是按鈕，不用聚焦框 */
+  main {
+    outline: none;
+  }
+  #leave {
+    padding-inline: 4px; /* 和旁邊的連結一樣寬鬆 */
+  }
+  /* 已經在門口、或沒有 JavaScript 時，不需要這個按鈕 */
+  :global(.at-door) #leave {
+    visibility: hidden;
+  }
+  @media (scripting: none) {
+    #leave {
+      display: none;
+    }
+  }
+  /* 手機的頁首放不下，改放在地板的左下角 */
+  @media (max-width: 480px) {
+    #leave {
+      position: fixed;
+      bottom: 0;
+      left: 12px;
+    }
+  }
+</style>

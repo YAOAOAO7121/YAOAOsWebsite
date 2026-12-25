@@ -1,0 +1,68 @@
+---
+// 塗鴉小人站的地方。他每一格都重新畫，畫法在 src/lib/doodle.ts；以後可以換成自己畫的影格（SPEC 3.10）。
+// 有燈留著的時候滑到他身上，他會問要不要關燈，點一下就關，程式在 Room.astro。
+// SVG 裡放不了 <button>，所以用 role="button"
+---
+
+<g class="doodle" role="button" tabindex="0" aria-label="塗鴉小人：把燈關掉，只留電腦">
+  <rect x="-34" y="-110" width="68" height="116" />
+  <path class="ln" stroke="var(--c)" stroke-width="4.8" />
+  {/* 對話框：一顆燈泡和一個問號 */}
+  <g class="bubble">
+    <path fill="var(--c)" d="M-24 -196L66 -198L64 -135L17 -134L3 -114L-1 -134L-22 -133Z" />
+    <path class="bulb" d="M-1 -152V-158A14 14 0 1 1 13 -158V-152Z" />
+    <path class="ln" d="M1 -144H11" />
+    <text x="43" y="-153">?</text>
+  </g>
+</g>
+
+<style>
+  .doodle {
+    outline: none; /* 聚焦框畫在他的外圍，見下面 */
+    cursor: pointer;
+  }
+  rect {
+    fill: transparent;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .doodle:focus-visible rect {
+    stroke: var(--focus);
+    stroke-width: 5;
+  }
+  .bubble {
+    transform: scale(0);
+    transform-origin: 3px -114px; /* 從尖角長出來 */
+    transition: transform 0.16s steps(3);
+  }
+  .ask .bubble {
+    transform: none;
+  }
+  .bulb {
+    fill: var(--g);
+  }
+  .bulb,
+  .bubble .ln {
+    stroke: var(--n);
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+  text {
+    fill: var(--n);
+    font-family: var(--font-title);
+    font-size: 40px;
+    text-anchor: middle;
+  }
+  /* 手機橫放時房間很小，把點得到的範圍加寬到 44px */
+  @media (max-width: 933px) and (max-height: 524px) {
+    rect {
+      transform: scaleX(1.85);
+    }
+  }
+  /* 沒有 JavaScript 就沒有小人 */
+  @media (scripting: none) {
+    .doodle {
+      display: none;
+    }
+  }
+</style>

@@ -3,10 +3,13 @@
 // 同一張圖疊兩次：先鋪關燈版，再鋪光，最後鋪開燈版，只露出光照到的地方。
 // 每樣東西一個檔案，座標都是 1600 × 900；要換成手繪圖就改那一個檔案（SPEC 3.7）
 import { entries } from '../../lib/room';
+import { url } from '../../lib/url';
 import Beams from './Beams.astro';
 import Chair from './Chair.astro';
 import Desk from './Desk.astro';
+import Doodle from './Doodle.astro';
 import Foreground from './Foreground.astro';
+import Note from './Note.astro';
 import About from './objects/about.astro';
 import Drawing from './objects/drawing.astro';
 import Game from './objects/game.astro';
@@ -25,7 +28,8 @@ interface Props {
 }
 const { blackout = false } = Astro.props;
 
-const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
+const objects = { about: About, learn: Learn, game: Game, drawing: Drawing, video: Video, music: Music, installation: Installation };
+const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 ---
 
 <div class:list={['scroller', { blackout }]}>
@@ -40,11 +44,13 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
 
     <Walls />
     <Window />
+    {!blackout && <Note />}
 
-    <g class="night">
+    {/* 滑到哪個入口，那個物件的兩份圖就加上 act 開始動，動作寫在各自的檔案裡 */}
+    <g class="night" aria-hidden="true">
       <Rug />
       <Desk seed={876058649} />
-      {objects.map((Thing) => <Thing />)}
+      {things.map(({ id, Thing }) => <g data-thing={id}><Thing /></g>)}
     </g>
     {
       !blackout && (
@@ -53,7 +59,7 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
           <g class="lit" mask="url(#light)">
             <Rug />
             <Desk seed={651434835} />
-            {objects.map((Thing) => <Thing />)}
+            {things.map(({ id, Thing }) => <g data-thing={id}><Thing /></g>)}
           </g>
         </>
       )
@@ -64,45 +70,86 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
     {!blackout && <g class="lit" mask="url(#light)"><Chair /></g>}
 
     {!blackout && entries.map((entry) => <Spot {...entry} />)}
+    {!blackout && <Doodle />}
     <Foreground />
   </svg>
 </div>
 
-{/* 一開始停在書桌（SPEC 3.6）。要在畫面出現前就捲好，才不會先閃一下房間的最左邊 */}
-<script is:inline>
-  {
-    const scroller = document.currentScript.previousElementSibling;
-    const center = () => (scroller.scrollLeft = scroller.scrollWidth * 0.47 - scroller.clientWidth / 2);
-    center();
-    addEventListener('resize', center);
+{/* 一開始停在書桌（SPEC 3.6）；從某一頁回來，就停在那一類的燈。
+    要在畫面出現前就捲好，才不會先閃一下房間的最左邊 */}
+<script is:inline define:vars={{ site: url('') }}>
+  const scroller = document.currentScript.previousElementSibling;
+  let x = 752;
+  const center = () => (scroller.scrollLeft = (scroller.scrollWidth * x) / 1600 - scroller.clientWidth / 2);
+
+  const from = window.navigation?.activation?.from?.url ?? document.referrer;
+  const here = location.href.split(/[?#]/)[0];
+  if (from.startsWith(location.origin + site) && from.split(/[?#]/)[0] !== here) {
+    const spot = [...scroller.querySelectorAll('.spot')].find((link) => new URL(link.href.baseVal, here).href === from);
+    scroller.dataset.back = spot?.dataset.id ?? '';
+    if (spot) x = spot.querySelector('text').getAttribute('x');
   }
+  center();
+  addEventListener('resize', center);
 </script>
 
 {!blackout && <script>
-  // 滑過或用 Tab 移到就亮，離開就熄；逛過的留著，電腦永遠開著（SPEC 3.4）
-  import { visited } from '../../lib/lights';
+  // 滑過或用 Tab 移到：燈亮、物件開始動、塗鴉小人跑過來。離開就熄，逛過的留著，電腦永遠開著（SPEC 3.4）
+  import { doodle } from '../../lib/doodle';
+  import { lamps, turnOff, visited } from '../../lib/lights';
 
-  const scroller = document.querySelector('.scroller')!;
-  const room = document.querySelector('.room')!;
+  const main = document.getElementById('room')!;
+  const scroller = document.querySelector<HTMLElement>('.scroller')!;
+  const room = document.querySelector<SVGSVGElement>('.room')!;
   const spots = [...room.querySelectorAll<SVGAElement>('.spot')];
-  const panes = room.querySelectorAll('.pane');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const figure = room.querySelector<SVGGElement>('.doodle')!;
+  const man = doodle(figure, calm);
   let looking: Element | undefined;
+  let asleep = new Set<string>(); // 進門後還沒亮回來的燈
 
   function update() {
-    const seen = visited();
+    const kept = lamps();
     for (const spot of spots) {
       const id = spot.dataset.id!;
       const now = spot === looking;
       spot.classList.toggle('now', now);
+      for (const thing of room.querySelectorAll(`[data-thing="${id}"]`)) thing.classList.toggle('act', now);
       for (const beam of room.querySelectorAll(`[data-light="${id}"]`)) {
-        beam.classList.toggle('on', now || id === 'game' || seen.has(id));
+        beam.classList.toggle('on', now || id === 'game' || (kept.has(id) && !asleep.has(id)));
       }
     }
-    panes.forEach((pane, i) => pane.classList.toggle('on', i < seen.size));
+  }
+  /** 窗外對面大樓，每逛過一類就多亮一扇 */
+  function city() {
+    const { size } = visited();
+    room.querySelectorAll('.pane').forEach((pane, i) => pane.classList.toggle('on', i < size));
+  }
+  /** 標籤右邊，小人站的地方 */
+  function beside(spot: Element) {
+    const label = spot.querySelector('text')!;
+    return Number(label.getAttribute('x')) + label.textContent.length * 12 + 48;
   }
   function look(spot?: Element) {
     looking = spot;
     update();
+    man.look(spot && beside(spot));
+  }
+
+  /** 進到房間：先只有電腦亮著，逛過的燈一盞一盞亮回來，每盞隔 0.12 秒（SPEC 3.8） */
+  function wake() {
+    const dark = (asleep = lamps());
+    dark.delete('game');
+    update();
+    city();
+    [...dark].forEach((id, i) => {
+      const light = () => {
+        dark.delete(id);
+        update();
+      };
+      setTimeout(light, calm.matches ? 0 : 280 + i * 120);
+    });
+    man.enter();
   }
 
   for (const spot of spots) {
@@ -116,20 +163,84 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
     spot.addEventListener('click', () => look(spot)); // 觸控放開時燈會熄，換頁前讓它再亮著
   }
 
+  // 滑到小人身上，有燈留著的話他會問要不要關；點一下全部關掉，只留電腦。
+  // 觸控沒有滑過，所以第一下先問，第二下才關
+  function ask(on: boolean) {
+    figure.classList.toggle('ask', on && [...lamps()].some((id) => id !== 'game'));
+  }
+  figure.addEventListener('pointerenter', ({ pointerType }) => pointerType !== 'touch' && ask(true));
+  figure.addEventListener('pointerleave', ({ pointerType }) => pointerType !== 'touch' && ask(false));
+  figure.addEventListener('blur', () => ask(false));
+  figure.addEventListener('focus', () => {
+    if (!figure.matches(':focus-visible')) return;
+    ask(true);
+    figure.scrollIntoView({ inline: 'center', block: 'nearest' });
+  });
+  figure.addEventListener('click', () => {
+    if (!figure.classList.contains('ask')) return ask(true);
+    turnOff();
+    update();
+    ask(false);
+  });
+  figure.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) figure.dispatchEvent(new Event('click'));
+  });
+  addEventListener('pointerdown', ({ target }) => figure.contains(target as Node) || ask(false)); // 點別的地方就不問了
+
   // 視窗比房間窄時，一般滑鼠只有上下的滾輪：往下滾就往右看。按住 Ctrl 是縮放，不要攔
   scroller.addEventListener(
     'wheel',
     (event) => {
-      const { deltaX, deltaY, ctrlKey } = event as WheelEvent;
+      const { deltaX, deltaY, ctrlKey } = event;
       if (!deltaX && !ctrlKey) scroller.scrollLeft += deltaY;
     },
     { passive: true },
   );
 
-  update();
+  // 滑鼠移動時，前景偏一點點做出深度，最多 13px；房間本體不動，入口的位置才準（SPEC 3.9）
+  const foreground = room.querySelector<SVGGElement>('.foreground')!;
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', ({ clientX, clientY }) => {
+      if (calm.matches) return;
+      const unit = Math.min(1, 1 / room.getScreenCTM()!.a); // 房間放得比 1600 寬時，偏移不要跟著放大
+      const shift = (at: number, size: number, most: number) => `${((0.5 - at / size) * 2 * most * unit).toFixed(1)}px`;
+      foreground.style.transform = `translate(${shift(clientX, innerWidth, 13)}, ${shift(clientY, innerHeight, 6)})`;
+    });
+  }
+
+  // 進出房門（Entrance.astro）
+  main.addEventListener('wake', wake);
+  main.addEventListener('leave', () => {
+    asleep = lamps();
+    look();
+  });
+
+  const { back } = scroller.dataset;
+  if (document.documentElement.classList.contains('at-door')) asleep = lamps();
+  else if (back === undefined) wake();
+  else {
+    // 從別頁回來：房間和離開時一樣，燈本來就亮著，小人還在那盞燈旁邊
+    room.classList.add('instant');
+    update();
+    city();
+    const spot = spots.find(({ dataset }) => dataset.id === back);
+    if (spot) man.stand(beside(spot));
+    room.getBoundingClientRect(); // 先照這個樣子畫好，再把動態打開
+    room.classList.remove('instant');
+  }
+
   // 按上一頁回來、或在別的分頁逛過，都重看一次紀錄
-  addEventListener('pageshow', ({ persisted }) => persisted && look());
-  addEventListener('storage', update);
+  addEventListener('pageshow', ({ persisted }) => {
+    if (!persisted) return;
+    look();
+    city();
+  });
+  addEventListener('storage', () => {
+    update();
+    city();
+  });
 </script>}
 
 <style>
@@ -152,6 +263,7 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
     display: none; /* 電腦也沒電了 */
   }
   .room {
+    --chalk: var(--c); /* 在 .night 裡也不會變藍的米黃 */
     display: block;
     /* 最寬到高的 2.9 倍，再寬的話地上的標籤會被切掉 */
     width: max(177.8dvh, min(100%, 290dvh));
@@ -174,6 +286,16 @@ const objects = [About, Learn, Game, Drawing, Video, Music, Installation];
   }
   .lit {
     pointer-events: none;
+  }
+  /* 減少動態效果：全部停掉，直接切換（SPEC 3.10） */
+  @media (prefers-reduced-motion: reduce) {
+    .room :global(*) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  .instant :global(*) {
+    transition: none !important;
   }
 
   /* 房間裡的東西用一個字母的 class 上色，對應 tokens.css；放在 .night 裡就變成夜晚藍 */
