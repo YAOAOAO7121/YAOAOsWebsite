@@ -1,5 +1,6 @@
 // 小鍵盤（SPEC 3.5）：「音樂」的合成器，用滑鼠或鍵盤直接彈；手機上先點一下，拿到眼前再彈。
 // 按鈕在 components/room/toys/Keyboard.astro，拿在手上的在 KeyboardInHand.astro，圖在 objects/music.astro
+import { hand } from './hand';
 import { notes } from './notes';
 import { beep, isMuted, unlock } from './sound';
 
@@ -33,8 +34,8 @@ export function keyboard(main: HTMLElement, calm: MediaQueryList) {
     ring: thing.querySelector('.ring')!,
   })); // 關燈和開燈的各一份
   const pick = main.querySelector<HTMLButtonElement>('[data-toy="pick"] button')!;
-  const hand = main.querySelector<HTMLElement>('.hand')!;
-  const keys = [...hand.querySelectorAll('button')];
+  const panel = main.querySelector<HTMLElement>('.hand')!;
+  const keys = [...panel.querySelectorAll('button')];
   const timers: number[] = [];
 
   /** 音箱震一下，震出一個圈 */
@@ -72,24 +73,5 @@ export function keyboard(main: HTMLElement, calm: MediaQueryList) {
   rove(wall);
   rove(keys);
 
-  function hold(on: boolean) {
-    hand.hidden = !on;
-    main.classList.toggle('holding', on);
-    pick.ariaExpanded = String(on);
-  }
-  function putBack() {
-    hold(false);
-    pick.focus({ preventScroll: true });
-  }
-  pick.addEventListener('click', () => {
-    hold(true);
-    keys[0].focus({ preventScroll: true });
-  });
-  hand.addEventListener('click', ({ target }) => target === hand && putBack()); // 點旁邊就放回去
-  hand.addEventListener('keydown', ({ key }) => key === 'Escape' && putBack());
-  hand.addEventListener('focusout', ({ relatedTarget }) => {
-    const next = relatedTarget as Element | null;
-    if (next && !hand.contains(next) && next.id !== 'mute') hold(false);
-  });
-  main.addEventListener('leave', () => hold(false)); // 走出房間
+  hand({ main, opener: pick, panel, flag: 'holding', first: keys[0] });
 }

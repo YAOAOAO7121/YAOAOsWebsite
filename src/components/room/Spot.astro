@@ -6,7 +6,7 @@ import type { Entry } from '../../lib/room';
 import { url } from '../../lib/url';
 
 type Props = Entry;
-const { id, href, hit: [left, top, hitWidth, hitHeight], tag: [x, y] } = Astro.props;
+const { id, href, hit: [left, top, hitWidth, hitHeight], extra, tag: [x, y] } = Astro.props;
 const label = entryLabel[id];
 const width = label.length * 24 + 30;
 const cut = scissors(x); // 標籤的種子就是它的 x 座標，和原型一樣
@@ -14,6 +14,7 @@ const cut = scissors(x); // 標籤的種子就是它的 x 座標，和原型一�
 
 <a class="spot" href={url(href)} data-id={id}>
   <rect class="hit" x={left} y={top} width={hitWidth} height={hitHeight} />
+  {extra && <rect class="hit extra" x={extra[0]} y={extra[1]} width={extra[2]} height={extra[3]} />}
   <g class="label" style={`transform-origin: ${x}px ${y}px`}>
     <path class="tag" d={cut(x - width / 2, y - 21, width, 42, 2.5)} />
     <text x={x} y={y + 8.5}>{label}</text>

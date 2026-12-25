@@ -9,6 +9,8 @@ export interface Entry {
   href: string;
   /** 滑過、點得到的範圍。往下接到標籤，滑鼠從物件移到標籤時燈才不會閃一下 */
   hit: readonly [x: number, y: number, width: number, height: number];
+  /** 另外一塊也點得到的範圍 */
+  extra?: readonly [x: number, y: number, width: number, height: number];
   /** 標籤的中心 */
   tag: Point;
   /** 光也是硬邊的紙：牆上一塊，灑到地板再接一塊。每塊都從 lamp 的位置打開 */
@@ -50,7 +52,8 @@ export const entries: readonly Entry[] = [
   {
     id: 'drawing',
     href: 'works/?c=drawing',
-    hit: [824, 390, 160, 185],
+    hit: [824, 512, 160, 136], // 標籤和抽屜
+    extra: [824, 378, 160, 46], // 桌燈；中間的素描本是玩具
     tag: [905, 553],
     beams: [{ shape: 'M862 407L905 414L996 502L812 502Z', color: 'c', lamp: [884, 404] }],
   },

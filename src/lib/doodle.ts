@@ -14,6 +14,7 @@ export function doodle(group: SVGGElement, calm: MediaQueryList) {
   let still = 0; // 停了幾格
   let jump = 0; // 還要跳幾格
   let watched = false;
+  let greeting = 0; // 還要跟別人揮手幾格
 
   const shake = (n: number) => (n + (Math.random() - 0.5) * 3.2).toFixed(1);
   const at = ([px, py]: Point) => `${shake(px)} ${shake(py)}`;
@@ -46,7 +47,7 @@ export function doodle(group: SVGGElement, calm: MediaQueryList) {
         [[-step * 15, hip - 14], [-step * 22 + 8 * facing, hip - 22]],
         [[step * 15, hip - 14], [step * 22 + 8 * facing, hip - 22]],
       ];
-    } else if ((watched && !sitting) || jump) {
+    } else if ((watched && !sitting) || jump || greeting) {
       const wave = Math.sin(time * 0.9) * 9;
       arms = [[[-14, hip - 16], [-17, hip - 2]], [[17, hip - 40], [20 + wave, hip - 62]]];
     }
@@ -83,6 +84,7 @@ export function doodle(group: SVGGElement, calm: MediaQueryList) {
       still = 0;
     } else still++;
     if (jump) jump--;
+    if (greeting) greeting--;
     draw();
   }
 
@@ -108,6 +110,14 @@ export function doodle(group: SVGGElement, calm: MediaQueryList) {
       if (place === undefined) return;
       target = place;
       if (calm.matches) stand(place);
+    },
+    /** 他在哪裡，或正要跑去哪裡 */
+    place: () => target,
+    /** 有人來打招呼，轉過去揮手 */
+    greet(from: number) {
+      facing = Math.sign(from - x) || 1;
+      greeting = 30;
+      still = 0;
     },
     /** 從右邊跑進房間 */
     enter() {

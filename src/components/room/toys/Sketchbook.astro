@@ -1,0 +1,22 @@
+---
+// 便條紙：就是「繪圖」的素描本（SPEC 3.5）。點一下拿到眼前（SketchbookInHand.astro），程式在 src/lib/sketch.ts。
+// 素描本的圖在 objects/drawing.astro；桌燈、標籤和抽屜是入口
+import Toy from './Toy.astro';
+---
+
+<Toy id="sketchbook" label="拿起素描本，畫一筆" hit={[824, 424, 160, 88]} stand={977} light="drawing">
+  <path class="edge" fill="none" d="M846 434L925 429L931 501L841 502Z" />
+</Toy>
+
+<style>
+  /* 橫放手機的房間很小：連桌燈一起算，才有 44px */
+  @media (max-width: 809px) and (max-height: 455px) {
+    :global([data-toy='sketchbook'] > :first-child) {
+      y: 386px;
+      height: 126px;
+    }
+    :global(.spot[data-id='drawing'] .extra) {
+      display: none;
+    }
+  }
+</style>

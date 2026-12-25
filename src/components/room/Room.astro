@@ -22,6 +22,8 @@ import Spot from './Spot.astro';
 import Keyboard from './toys/Keyboard.astro';
 import KeyboardInHand from './toys/KeyboardInHand.astro';
 import Screwdriver from './toys/Screwdriver.astro';
+import Sketchbook from './toys/Sketchbook.astro';
+import SketchbookInHand from './toys/SketchbookInHand.astro';
 import Switch from './toys/Switch.astro';
 import Weather from './toys/Weather.astro';
 import Walls from './Walls.astro';
@@ -78,8 +80,11 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     {/* 可以亂碰的小東西（SPEC 3.5）。不能碰到入口的範圍；按 Tab 時排在入口後面 */}
     {!blackout && <Switch />}
     {!blackout && <Weather />}
+    {!blackout && <Sketchbook />}
     {!blackout && <Keyboard />}
     {!blackout && <Screwdriver />}
+    {/* 訪客畫的、站起來的那幾筆（src/lib/friends.ts） */}
+    {!blackout && <g class="friends" aria-hidden="true"></g>}
     {!blackout && <Doodle />}
     <Foreground />
   </svg>
@@ -105,6 +110,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 </script>
 
 {!blackout && <KeyboardInHand />}
+{!blackout && <SketchbookInHand />}
 
 {!blackout && <script>
   // 滑過或用 Tab 移到：燈亮、物件開始動、塗鴉小人跑過來。離開就熄，逛過的留著，電腦永遠開著（SPEC 3.4）
@@ -112,6 +118,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   import { keyboard } from '../../lib/keyboard';
   import { lamps, turnOff, turnOn, visited } from '../../lib/lights';
   import { screwdriver } from '../../lib/screwdriver';
+  import { sketchbook } from '../../lib/sketch';
   import { weather } from '../../lib/weather';
 
   const main = document.getElementById('room')!;
@@ -189,7 +196,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     spot.addEventListener('click', () => look(spot)); // 觸控放開時燈會熄，換頁前讓它再亮著
   }
 
-  // 碰到玩具時小人也會跑過來看。只有合成器會亮燈，它是「音樂」的東西
+  // 碰到玩具時小人也會跑過來看。合成器和素描本會亮燈，它們是「音樂」和「繪圖」的東西
   for (const toy of toys) {
     const button = toy.querySelector('button')!;
     const watch = () => {
@@ -216,6 +223,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 
   keyboard(main, calm);
   screwdriver(byId('screwdriver'), calm);
+  sketchbook(main, man, calm);
   weather(room, byId('window'));
 
   // 滑到小人身上，有燈留著的話他會問要不要關；點一下全部關掉，只留電腦。
@@ -339,7 +347,8 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   mask {
     mask-type: alpha; /* 只看光的形狀，不管顏色 */
   }
-  .lit {
+  .lit,
+  .friends {
     pointer-events: none;
   }
   /* 減少動態效果：全部停掉，直接切換（SPEC 3.10） */

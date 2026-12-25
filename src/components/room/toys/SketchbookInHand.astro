@@ -1,0 +1,118 @@
+---
+// 拿到眼前的素描本，在上面畫一筆。它是一般的網頁元素，不在房間的 SVG 裡，程式在 src/lib/sketch.ts
+import { cut } from '../../../lib/paper';
+---
+
+<div class="pad" role="group" aria-label="素描本" hidden>
+  <div class="paper" style={`clip-path: ${cut('素描本')}`}>
+    <svg class="rings" viewBox="0 0 220 18" aria-hidden="true">
+      <path d="M10 0L11 17M50 0L49 18M90 0L91 16M130 0V18M170 0L169 17M210 0L211 18" />
+    </svg>
+    <p>畫一筆，放開它就會站起來</p>
+    <svg class="sheet" aria-hidden="true"><path /></svg>
+    <button type="button" style={`clip-path: ${cut('隨便畫一筆')}`}>隨便畫一筆</button>
+  </div>
+</div>
+<p class="news sr-only" role="status"></p>
+
+<style>
+  .pad {
+    position: fixed;
+    z-index: 20; /* 蓋住房間，在頁首和靜音鈕下面 */
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .pad[hidden] {
+    display: none;
+  }
+  .paper {
+    position: relative;
+    width: min(100%, 620px);
+    height: min(460px, 100dvh - 78px);
+    background: var(--c);
+    color: var(--n);
+    font-family: var(--font-title);
+    animation: lift 0.24s steps(4);
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  .rings {
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 80%;
+  }
+  .rings path {
+    stroke: var(--n);
+    stroke-width: 5;
+  }
+  p:not(.news) {
+    position: absolute;
+    inset: 42% 16px auto;
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .started p {
+    visibility: hidden;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .sheet path {
+    fill: none;
+    stroke: var(--n);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  button {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 0;
+    background: var(--n);
+    color: var(--c);
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--g);
+  }
+  button:focus-visible {
+    outline: 3px solid var(--g);
+    outline-offset: -7px;
+  }
+  .started button {
+    visibility: hidden;
+  }
+  /* 直放手機：不擋到下面的「走出房間」和靜音鈕 */
+  @media (max-width: 520px) {
+    .pad {
+      padding: 8px 8px 52px;
+    }
+    .paper {
+      height: min(460px, 100dvh - 130px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper {
+      animation: none;
+    }
+  }
+</style>
