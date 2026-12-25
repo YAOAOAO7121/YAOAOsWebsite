@@ -515,6 +515,21 @@ jobs:
 3. 權限只開 **Contents：Read and write**，設定到期日（例如 90 天）
 4. 打開 `/admin/`，選「使用存取權杖登入」，貼上權杖
 
+**在自己電腦上試**（不用權杖，也不會推到 GitHub）
+
+1. `npm run dev`，用 Chrome 或 Edge 打開 `/YAOAOsWebsite/admin/index.html`。其他瀏覽器不能選資料夾
+2. 選「使用本機儲存庫」，再選電腦上的專案資料夾。畫面上寫的是 repo 名稱，和資料夾名稱不同沒關係
+3. 儲存會直接改資料夾裡的檔案，不會 commit
+4. 剛新增的作品如果內頁打不開，重開一次 `npm run dev`。這是 Astro 開發伺服器的問題，正式建置不受影響
+
+**新增和修改**
+
+- 新增作品或教學：按「新增」，填「網址代號」和其他欄位，寫好後關掉「草稿」再儲存。網址代號在右邊的面板；手機要按右上角「⋮」→「網址代號」
+- 網址代號存檔後不能在後台改。要改就請 Claude Code 改資料夾名稱，並更新教學的「相關作品」和 `now.json`
+- 封面和內文圖片直接上傳，會存進那一篇自己的資料夾。刪除作品時，圖片會一起刪掉
+- 音檔從「媒體」→「全域媒體」上傳，內文用原始碼模式寫 `<AudioPlayer title="曲名" src="uploads/檔名.mp3" />`
+- 門牌、便條、螢幕上的作品，在「房間現在的樣子」改
+
 **要注意的事**
 
 - 權杖會存在那台電腦的瀏覽器裡。只在自己的電腦登入，不要貼給任何人，也不要貼給 Claude 或寫進檔案；弄丟就到 GitHub 撤銷
@@ -533,13 +548,22 @@ jobs:
 
 教學預設用原始碼模式編輯，因為文章裡會放 `<ShaderDemo>` 這類元件。
 
+**設定為什麼這樣寫**
+
+- 圖片和 mdx 放同一個資料夾，`image()` 才找得到。封面如果是 `/YAOAOsWebsite/uploads/…` 或外部網址，建置會失敗，所以這些選法都關掉了
+- 網址代號用後台內建的欄位，不寫進 mdx。做成必填欄位的話，現有的作品檔裡沒有它，打開後會存不了
+- `index.astro` 裡的 `partial` 和 `vite:beforeFullReload`，是為了開發時存檔不會重新整理頁面、退回登入畫面。升級 Astro 或 `@sveltia/cms` 後，用本機模式存一次檔確認
+
 `src/pages/admin/index.astro`：
 
 ```astro
 ---
-// 後台入口。頁面本身誰都打得開，但沒有這個 repo 的寫入權限就登入不了
+// 後台入口。頁面本身誰都打得開，但沒有這個 repo 的寫入權限就登入不了（SPEC 6.6）
+
+// 不讓 Astro 在開發時加上工具列和重新整理用的程式；doctype 也會一起被拿掉，所以在下面自己補
+export const partial = true;
 ---
-<!doctype html>
+<Fragment set:html="<!doctype html>" />
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="utf-8" />
@@ -550,15 +574,21 @@ jobs:
   <body>
     <script>
       import CMS from '@sveltia/cms';
+
+      // 開發時檔案一變動，Vite 就會重新整理頁面；後台每次存檔都會動到檔案，會被踢回登入畫面，還可能存到一半。
+      // Vite 會等這個 Promise 結束才重新整理，所以給它一個不會結束的。正式建置時這一行會被拿掉
+      import.meta.hot?.on('vite:beforeFullReload', () => new Promise(() => {}));
+
       CMS.init();
     </script>
   </body>
 </html>
 ```
 
-`public/admin/config.yml`（已測過：新增作品、上傳封面、儲存後的檔案能直接建置）：
+`public/admin/config.yml`（用 `@sveltia/cms` 5.22.0 測過：新增作品和教學、上傳圖片和音檔、改門牌、修改舊作品，存出的檔案都能直接建置）：
 
 ```yaml
+# 後台設定（SPEC 6.6）。欄位要和 src/content.config.ts 一致，改了一邊就要改另一邊
 app_title: 房間後台
 site_url: https://yaoaoao7121.github.io/YAOAOsWebsite
 backend:
@@ -566,15 +596,21 @@ backend:
   repo: YAOAOAO7121/YAOAOsWebsite
   branch: main
   auth_methods: [token]
+# 全站共用的檔案，例如音檔。作品和教學的圖片放在各自的資料夾，見下面的 media_folder
 media_folder: public/uploads
 public_folder: /YAOAOsWebsite/uploads
 media_libraries:
   default:
     config:
+      folders: [entry] # 插圖時只列出那一篇自己的圖片。封面選到 public/uploads 的圖，建置會失敗
       max_file_size: 20000000
       slugify_filename: true
       transformations:
         raster_image: { format: webp, quality: 85, width: 2400, height: 2400 }
+  stock_assets: false # 圖庫照片會存成外部網址，用在封面建置會失敗
+field_defaults:
+  richtext:
+    captioned_images: false # 圖說會存成 HTML，Astro 不處理裡面的圖片，網站上會破圖
 output:
   omit_empty_optional_fields: true
 slug:
@@ -615,14 +651,19 @@ collections:
     label_singular: 作品
     folder: src/content/works
     path: '{{slug}}/index'
+    media_folder: '' # 圖片和 mdx 放同一個資料夾，image() 才找得到
+    public_folder: ''
     extension: mdx
     format: yaml-frontmatter
     i18n: true
-    slug: '{{urlName}}'
+    slug:
+      editable: [create]
+      hint: 會變成網址的最後一段，例如 my-doodle。存檔後就不能在後台改了。
+      pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號]
     preview_path: works/{{slug}}/
+    link_path: /YAOAOsWebsite/works/{{slug}}/ # 內文加連結時建議的網址
     fields:
       - { name: title, label: 作品名稱, widget: string, i18n: true }
-      - { name: urlName, label: 網址代號（例如 my-doodle）, widget: string, i18n: duplicate, pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號] }
       - { name: summary, label: 一句話介紹, widget: string, i18n: true, pattern: ['^.{1,80}$', 最多 80 字] }
       - name: category
         label: 分類
@@ -647,7 +688,7 @@ collections:
       - { name: role, label: 我負責的部分, widget: string, i18n: true }
       - { name: team, label: 團隊成員, widget: list, required: false, i18n: duplicate }
       - { name: tools, label: 工具, widget: list, required: false, i18n: duplicate }
-      - { name: cover, label: 封面圖, widget: image, required: false, i18n: duplicate }
+      - { name: cover, label: 封面圖, widget: image, choose_url: false, required: false, i18n: duplicate }
       - { name: coverAlt, label: 封面圖的文字描述, widget: string, required: false, i18n: true }
       - { name: video, label: 影片網址（YouTube 或 Vimeo）, widget: string, required: false, i18n: duplicate }
       - name: links
@@ -667,13 +708,18 @@ collections:
     label_singular: 文章
     folder: src/content/learn
     path: '{{slug}}/index'
+    media_folder: '' # 圖片和 mdx 放同一個資料夾，image() 才找得到
+    public_folder: ''
     extension: mdx
     format: yaml-frontmatter
-    slug: '{{urlName}}'
+    slug:
+      editable: [create]
+      hint: 會變成網址的最後一段，例如 my-doodle。存檔後就不能在後台改了。
+      pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號]
     preview_path: learn/{{slug}}/
+    link_path: /YAOAOsWebsite/learn/{{slug}}/
     fields:
       - { name: title, label: 標題, widget: string }
-      - { name: urlName, label: 網址代號, widget: string, pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號] }
       - { name: summary, label: 一句話介紹, widget: string, pattern: ['^.{1,80}$', 最多 80 字] }
       - name: topic
         label: 主題
@@ -688,6 +734,15 @@ collections:
       - { name: series, label: 系列名稱, widget: string, required: false }
       - { name: part, label: 系列第幾篇, widget: number, value_type: int, required: false }
       - { name: date, label: 日期, widget: datetime, type: date }
+      - { name: updated, label: 更新日期, widget: datetime, type: date, required: false }
+      - name: relatedWork
+        label: 相關作品
+        widget: relation
+        collection: works
+        value_field: '{{slug}}'
+        display_fields: [title]
+        search_fields: [title]
+        required: false
       - { name: draft, label: 草稿（網站上不顯示）, widget: boolean, default: true, required: false }
       - { name: body, label: 內文, widget: richtext, modes: [raw, rich_text] }
 ```

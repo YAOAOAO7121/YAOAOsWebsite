@@ -1,0 +1,157 @@
+# 後台設定（SPEC 6.6）。欄位要和 src/content.config.ts 一致，改了一邊就要改另一邊
+app_title: 房間後台
+site_url: https://yaoaoao7121.github.io/YAOAOsWebsite
+backend:
+  name: github
+  repo: YAOAOAO7121/YAOAOsWebsite
+  branch: main
+  auth_methods: [token]
+# 全站共用的檔案，例如音檔。作品和教學的圖片放在各自的資料夾，見下面的 media_folder
+media_folder: public/uploads
+public_folder: /YAOAOsWebsite/uploads
+media_libraries:
+  default:
+    config:
+      folders: [entry] # 插圖時只列出那一篇自己的圖片。封面選到 public/uploads 的圖，建置會失敗
+      max_file_size: 20000000
+      slugify_filename: true
+      transformations:
+        raster_image: { format: webp, quality: 85, width: 2400, height: 2400 }
+  stock_assets: false # 圖庫照片會存成外部網址，用在封面建置會失敗
+field_defaults:
+  richtext:
+    captioned_images: false # 圖說會存成 HTML，Astro 不處理裡面的圖片，網站上會破圖
+output:
+  omit_empty_optional_fields: true
+slug:
+  encoding: ascii
+i18n:
+  structure: multiple_files
+  locales: [zh, en]
+  default_locale: zh
+  initial_locales: default
+
+singletons:
+  - name: room
+    label: 房間現在的樣子
+    file: src/content/room/now.json
+    fields:
+      - name: status
+        label: 門上的牌子
+        widget: select
+        default: in
+        options:
+          - { label: 我在房間, value: in }
+          - { label: 出門了, value: out }
+          - { label: 趕作業中，請小聲, value: busy }
+      - { name: note, label: 桌上的便條（中文）, widget: string, pattern: ['^.{0,40}$', 最多 40 字] }
+      - { name: noteEn, label: 桌上的便條（英文）, widget: string, required: false }
+      - name: onScreen
+        label: 電腦螢幕上正在放的作品
+        widget: relation
+        collection: works
+        value_field: '{{slug}}'
+        display_fields: [title]
+        search_fields: [title]
+        required: false
+
+collections:
+  - name: works
+    label: 作品
+    label_singular: 作品
+    folder: src/content/works
+    path: '{{slug}}/index'
+    media_folder: '' # 圖片和 mdx 放同一個資料夾，image() 才找得到
+    public_folder: ''
+    extension: mdx
+    format: yaml-frontmatter
+    i18n: true
+    slug:
+      editable: [create]
+      hint: 會變成網址的最後一段，例如 my-doodle。存檔後就不能在後台改了。
+      pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號]
+    preview_path: works/{{slug}}/
+    link_path: /YAOAOsWebsite/works/{{slug}}/ # 內文加連結時建議的網址
+    fields:
+      - { name: title, label: 作品名稱, widget: string, i18n: true }
+      - { name: summary, label: 一句話介紹, widget: string, i18n: true, pattern: ['^.{1,80}$', 最多 80 字] }
+      - name: category
+        label: 分類
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: 遊戲與互動, value: game }
+          - { label: 裝置與動力, value: installation }
+          - { label: 影像與投影, value: video }
+          - { label: 音樂, value: music }
+          - { label: 繪圖, value: drawing }
+      - name: status
+        label: 狀態
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: 完成, value: done }
+          - { label: 製作中, value: wip }
+          - { label: 概念, value: concept }
+          - { label: 學習練習, value: study }
+      - { name: year, label: 年份, widget: number, value_type: int, i18n: duplicate }
+      - { name: role, label: 我負責的部分, widget: string, i18n: true }
+      - { name: team, label: 團隊成員, widget: list, required: false, i18n: duplicate }
+      - { name: tools, label: 工具, widget: list, required: false, i18n: duplicate }
+      - { name: cover, label: 封面圖, widget: image, choose_url: false, required: false, i18n: duplicate }
+      - { name: coverAlt, label: 封面圖的文字描述, widget: string, required: false, i18n: true }
+      - { name: video, label: 影片網址（YouTube 或 Vimeo）, widget: string, required: false, i18n: duplicate }
+      - name: links
+        label: 相關連結
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: label, label: 文字, widget: string }
+          - { name: url, label: 網址, widget: string }
+      - { name: featured, label: 精選順序（1 到 3，不精選就留空）, widget: number, value_type: int, min: 1, max: 3, required: false, i18n: duplicate }
+      - { name: draft, label: 草稿（網站上不顯示）, widget: boolean, default: true, required: false, i18n: duplicate }
+      - { name: body, label: 內文, widget: richtext, i18n: true, required: false }
+
+  - name: learn
+    label: 教學與筆記
+    label_singular: 文章
+    folder: src/content/learn
+    path: '{{slug}}/index'
+    media_folder: '' # 圖片和 mdx 放同一個資料夾，image() 才找得到
+    public_folder: ''
+    extension: mdx
+    format: yaml-frontmatter
+    slug:
+      editable: [create]
+      hint: 會變成網址的最後一段，例如 my-doodle。存檔後就不能在後台改了。
+      pattern: ['^[a-z0-9-]+$', 只能用小寫英文、數字和連字號]
+    preview_path: learn/{{slug}}/
+    link_path: /YAOAOsWebsite/learn/{{slug}}/
+    fields:
+      - { name: title, label: 標題, widget: string }
+      - { name: summary, label: 一句話介紹, widget: string, pattern: ['^.{1,80}$', 最多 80 字] }
+      - name: topic
+        label: 主題
+        widget: select
+        options:
+          - { label: Unity 與遊戲開發, value: game-dev }
+          - { label: Shader、創意程式、TouchDesigner, value: creative-code }
+          - { label: 硬體與製作, value: making }
+          - { label: Blender、音樂、影像流程, value: workflow }
+          - { label: 繪圖心得與學習紀錄, value: drawing-notes }
+      - { name: level, label: 難度, widget: select, options: [入門, 進階, 筆記] }
+      - { name: series, label: 系列名稱, widget: string, required: false }
+      - { name: part, label: 系列第幾篇, widget: number, value_type: int, required: false }
+      - { name: date, label: 日期, widget: datetime, type: date }
+      - { name: updated, label: 更新日期, widget: datetime, type: date, required: false }
+      - name: relatedWork
+        label: 相關作品
+        widget: relation
+        collection: works
+        value_field: '{{slug}}'
+        display_fields: [title]
+        search_fields: [title]
+        required: false
+      - { name: draft, label: 草稿（網站上不顯示）, widget: boolean, default: true, required: false }
+      - { name: body, label: 內文, widget: richtext, modes: [raw, rich_text] }

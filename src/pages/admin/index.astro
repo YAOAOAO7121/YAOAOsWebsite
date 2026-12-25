@@ -1,0 +1,26 @@
+---
+// 後台入口。頁面本身誰都打得開，但沒有這個 repo 的寫入權限就登入不了（SPEC 6.6）
+
+// 不讓 Astro 在開發時加上工具列和重新整理用的程式；doctype 也會一起被拿掉，所以在下面自己補
+export const partial = true;
+---
+<Fragment set:html="<!doctype html>" />
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>房間後台</title>
+  </head>
+  <body>
+    <script>
+      import CMS from '@sveltia/cms';
+
+      // 開發時檔案一變動，Vite 就會重新整理頁面；後台每次存檔都會動到檔案，會被踢回登入畫面，還可能存到一半。
+      // Vite 會等這個 Promise 結束才重新整理，所以給它一個不會結束的。正式建置時這一行會被拿掉
+      import.meta.hot?.on('vite:beforeFullReload', () => new Promise(() => {}));
+
+      CMS.init();
+    </script>
+  </body>
+</html>
