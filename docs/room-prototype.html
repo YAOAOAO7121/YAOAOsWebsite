@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAOAOAO 的房間</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/huninn@5.3.2/index.css">
+<style>
+  :root {
+    --c:#EAE2B7; --g:#FCBF49; --o:#F77F00; --r:#D62828; --n:#003049; --d:#001D2E;
+    --pop: cubic-bezier(.3,1.5,.5,1);
+  }
+  /* 同一張圖，換一組顏色就是關燈的樣子 */
+  .night { --c:#477587; --g:#34637A; --o:#245068; --r:#184159; --n:#00202F; --d:#00141F; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--d); overflow: hidden; }
+  body, button { font-family: 'Huninn', 'Noto Sans TC', sans-serif; }
+  button { font-size: inherit; cursor: pointer; }
+
+  header { position: fixed; z-index: 30; top: 0; left: 0; padding: 18px 26px; display: flex; gap: 22px; align-items: baseline; font-size: 18px; }
+  header a, header button { color: var(--c); text-decoration: none; background: none; border: 0; padding: 4px 2px; }
+  header .name { font-size: 24px; }
+  header a:hover, header button:hover { color: var(--g); }
+  :focus-visible { outline: 3px solid var(--g); outline-offset: 4px; }
+
+  /* ───────── 房間 ───────── */
+  .scroller { height: 100dvh; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  svg.room { display: block; height: 100dvh; width: max(100vw, 177.8dvh); }
+  .c{fill:var(--c)} .g{fill:var(--g)} .o{fill:var(--o)} .r{fill:var(--r)} .n{fill:var(--n)} .d{fill:var(--d)}
+  .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .beam { transform: scale(0); transition: transform .16s ease-in; }
+  .beam.on { transform: scale(1); transition: transform .34s var(--pop); }
+  .lit { pointer-events: none; }
+
+  a.spot { cursor: pointer; outline: none; }
+  a.spot .hit { fill: transparent; }
+  a.spot .tag { fill: var(--d); transition: fill .12s; }
+  a.spot text { fill: var(--c); font-size: 24px; text-anchor: middle; transition: fill .12s; }
+  a.spot.now .tag { fill: var(--c); }
+  a.spot.now text { fill: var(--n); }
+  a.spot:focus-visible .tag { stroke: var(--g); stroke-width: 5; }
+
+  /* ───────── 紙片動畫：一格一格走，像停格動畫 ───────── */
+  .rain { animation: rain .7s steps(6) infinite; }
+  @keyframes rain { to { transform: translate(-14px, 46px); } }
+  .steam { opacity: 0; } .act .steam { animation: steam 1.4s steps(7) infinite; }
+  @keyframes steam { 0%{opacity:0;transform:translateY(6px)} 40%{opacity:1} 100%{opacity:0;transform:translateY(-16px)} }
+
+  .act .photo { animation: swing 1.1s steps(8) 1; }
+  .act .coat { animation: sway 1.1s steps(7) .1s 1; }
+  @keyframes swing { 0%,100%{transform:rotate(0)} 20%{transform:rotate(16deg)} 45%{transform:rotate(-11deg)} 70%{transform:rotate(6deg)} }
+  @keyframes sway { 0%,100%{transform:rotate(0)} 30%{transform:rotate(4deg)} 65%{transform:rotate(-3deg)} }
+
+  .act .book { animation: hop .5s steps(5) 1 both; }
+  .act .book.b2 { animation-delay: .12s } .act .book.b3 { animation-delay: .24s } .act .book.b4 { animation-delay: .36s }
+  @keyframes hop { 0%,100%{transform:none} 45%{transform:translateY(-13px) rotate(-5deg)} }
+  .act .lantern { animation: sway 1.2s steps(8) 1; }
+
+  .ball, .padL, .padR { visibility: hidden; } .act .ball, .act .padL, .act .padR { visibility: visible; }
+  .act .boot { visibility: hidden; }
+  .act .ball { animation: bx 1.5s linear infinite alternate, by .85s linear infinite alternate; }
+  @keyframes bx { from{translate:-46px 0} to{translate:46px 0} }
+  @keyframes by { from{transform:translateY(-26px)} to{transform:translateY(26px)} }
+  .act .padL { animation: pad 1.5s steps(9) infinite alternate; } .act .padR { animation: pad 1.5s steps(9) -.75s infinite alternate; }
+  @keyframes pad { from{transform:translateY(-14px)} to{transform:translateY(14px)} }
+
+  .draw { stroke-dasharray: 100; stroke-dashoffset: 0; }
+  .act .draw { animation: draw 1.5s steps(16) 1 both; }
+  .act .draw.d2 { animation-delay: .5s } .act .draw.d3 { animation-delay: .9s }
+  @keyframes draw { from{stroke-dashoffset:100} to{stroke-dashoffset:0} }
+  .act .pencil { animation: scrib 1.9s steps(18) 1; }
+  @keyframes scrib { 0%,100%{transform:none} 15%{transform:translate(-32px,-34px)} 35%{transform:translate(-4px,-46px)} 55%{transform:translate(-40px,-22px)} 75%{transform:translate(-12px,-14px)} }
+
+  .act .sun { animation: sun 2.6s steps(20) infinite alternate; }
+  @keyframes sun { from{transform:translate(-46px,62px)} to{transform:translate(34px,-6px)} }
+  .act .bird { animation: bird 2.6s steps(20) infinite; }
+  @keyframes bird { from{transform:translate(120px,20px)} to{transform:translate(-120px,-14px)} }
+
+  .act .key { animation: key .96s steps(2) infinite; }
+  @keyframes key { 0%,24%{transform:translateY(5px)} 25%,100%{transform:none} }
+  .act .cone { animation: cone .48s steps(3) infinite; }
+  @keyframes cone { 0%{transform:scale(1.14)} 100%{transform:scale(1)} }
+  .ring { opacity: 0; } .act .ring { animation: ring .96s steps(6) infinite; } .act .ring.r2 { animation-delay: .48s }
+  @keyframes ring { 0%{opacity:1;transform:scale(.55)} 100%{opacity:0;transform:scale(1.15)} }
+
+  .act .pendant { animation: pend 1.6s steps(12) 1; }
+  @keyframes pend { 0%,100%{transform:rotate(0)} 20%{transform:rotate(4deg)} 50%{transform:rotate(-3deg)} 75%{transform:rotate(1.6deg)} }
+  /* 螺絲起子：轉、轉、突然反轉、卡住抖 */
+  .act .twist { animation: twist 2.4s linear infinite; }
+  @keyframes twist {
+    0%{transform:translateX(0)} 12%{transform:translateX(-7px)} 24%{transform:translateX(-14px)} 34%{transform:translateX(-21px)}
+    38%{transform:translateX(9px)} 46%{transform:translateX(14px)}
+    50%{transform:translateX(11px)} 54%{transform:translateX(15px)} 58%{transform:translateX(11px)} 62%{transform:translateX(15px)}
+    66%,92%{transform:translateX(13px)} 100%{transform:translateX(0)}
+  }
+  .act .tw2 { animation-direction: reverse; }
+
+  .win { fill: #0B3A54; transition: fill .1s steps(1); } .win.on { fill: var(--g); }
+  .fore { transition: transform .5s cubic-bezier(.2,.7,.3,1); pointer-events: none; }
+  .doodle { cursor: pointer; }
+
+  /* ───────── 門 ───────── */
+  .hall { display: none; }
+  .at-door .hall { display: block; position: fixed; inset: 0; z-index: 10; overflow: hidden; }
+  .camera { position: absolute; inset: 0; transform-origin: 50% 56%; }
+  .doorway { position: absolute; left: 50%; bottom: 13%; height: min(70vh, 150vw); aspect-ratio: 1/2; translate: -50% 0; perspective: 1500px;
+    box-shadow: 0 0 0 200vmax #001D2E; }
+  .jamb { position: absolute; inset: -16px -16px 0; border: 16px solid #0B3A54; border-bottom: 0; pointer-events: none; z-index: 2; }
+  .floor { position: absolute; left: -50%; right: -50%; bottom: -60%; height: 73%; background: #00131E; }
+  .spill { position: absolute; left: 50%; bottom: 0; height: 13%; width: min(35vh, 75vw); translate: -50% 0; background: var(--g);
+    clip-path: polygon(0 0, 100% 0, 103% 7%, -3% 7%); transition: clip-path .28s var(--pop); overflow: visible; }
+  .leaf { position: absolute; inset: 0; padding: 0; border: 0; background: none; transform-origin: left center; transition: transform .28s var(--pop); }
+  .leaf svg { display: block; width: 100%; height: 100%; }
+  .leaf:hover, .leaf:focus-visible { transform: rotateY(17deg); }
+  .leaf:focus-visible { outline: none; } .leaf:focus-visible .push { fill: var(--c); }
+  .hall:has(.leaf:hover) .spill, .hall:has(.leaf:focus-visible) .spill { clip-path: polygon(0 0, 100% 0, 118% 45%, 40% 45%); }
+  .sign { transform-origin: 150px 176px; animation: idle 3.2s steps(10) infinite; }
+  @keyframes idle { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(2.5deg)} }
+  .entering .leaf { transform: rotateY(84deg); transition: transform .55s cubic-bezier(.5,0,.3,1); }
+  .entering .spill { clip-path: polygon(0 0, 100% 0, 140% 100%, -40% 100%) !important; transition: clip-path .5s ease-out; }
+  .entering .camera { transform: scale(4.8); transition: transform .85s .4s cubic-bezier(.6,0,.4,1); }
+
+  /* ───────── 光變成頁面 ───────── */
+  .page { position: fixed; inset: 0; z-index: 20; visibility: hidden; clip-path: circle(0 at var(--x) var(--y)); padding: clamp(84px,15vh,150px) clamp(26px,8vw,130px) 40px; overflow: auto; color: var(--n); }
+  .page.open { visibility: visible; clip-path: circle(150vmax at var(--x) var(--y)); transition: clip-path .55s cubic-bezier(.5,0,.3,1); }
+  .page.close { visibility: visible; transition: clip-path .4s cubic-bezier(.5,0,.3,1); }
+  .page h1 { font-size: clamp(44px,8vw,112px); font-weight: 400; line-height: 1.05; margin: 0 0 .5em; }
+  .page ul { list-style: none; margin: 0 0 44px; padding: 0; max-width: 900px; }
+  .page li { font-size: clamp(24px,2.6vw,36px); padding: .42em 0; border-top: 3px solid currentColor; display: flex; justify-content: space-between; gap: 20px; }
+  .page .back { font-size: 24px; padding: 12px 24px; border: 0; background: var(--n); color: var(--c); }
+  .page.red { color: var(--c); }
+  .paged.on-red header { right: 0; background: var(--d); }
+  .paged header a, .paged header button { color: var(--n); } .paged.on-red header a, .paged.on-red header button { color: var(--c); }
+
+  @media (max-width: 700px) { header { gap: 14px; padding: 14px 16px; font-size: 16px; } header .name { font-size: 20px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<script>try{ if(!sessionStorage.getItem('yao-entered')) document.documentElement.classList.add('at-door') }catch{ document.documentElement.classList.add('at-door') }</script>
+
+<header>
+  <a class="name" href="#" id="home">YAOAOAO</a>
+  <a href="#" data-go="works">作品</a>
+  <a href="#" data-go="learn">教學</a>
+  <a href="#" data-go="about">關於</a>
+  <button id="leave" type="button">走出房間</button>
+</header>
+
+<div class="hall">
+  <div class="camera">
+    <div class="doorway">
+      <button class="leaf" id="enter" type="button" aria-label="推門進來">
+        <svg viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">
+          <path class="o" d="M0 0H300V600H0Z"/>
+          <path class="r" d="M34 330L267 327L265 560L36 562Z"/>
+          <path class="o" d="M48 344L253 341L251 547L50 549Z"/>
+          <path class="r" d="M34 36L266 34L267 296L35 298Z"/>
+          <path class="o" d="M48 50L252 48L253 282L49 284Z"/>
+          <path class="c" d="M72 74L229 70L231 122L70 124Z"/>
+          <text x="150" y="107" text-anchor="middle" font-size="27" class="n">YAOAOAO</text>
+          <g class="sign">
+            <path class="ln" d="M104 206L150 170L196 206" stroke="#003049" stroke-width="4"/>
+            <circle cx="150" cy="170" r="6" class="n"/>
+            <path class="n" d="M80 206L221 203L219 256L82 258Z"/>
+            <text x="150" y="239" text-anchor="middle" font-size="22" class="g">我在房間</text>
+          </g>
+          <circle cx="270" cy="313" r="13" class="g"/><circle cx="270" cy="313" r="5" class="n"/>
+          <text class="push n" x="150" y="455" text-anchor="middle" font-size="26">推門進來</text>
+        </svg>
+      </button>
+      <div class="jamb"></div>
+    </div>
+    <div class="floor"></div>
+    <div class="spill"></div>
+  </div>
+</div>
+
+<main class="scroller" id="room" tabindex="-1"></main>
+<section class="page" id="page" aria-live="polite"></section>
+
+<script>
+/* ───────── 剪紙工具：每個方塊的角都偏一點點，像剪刀剪的 ───────── */
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const j = (a) => (rnd() - .5) * 2 * a;
+const f = (n) => n.toFixed(1);
+const R = (x, y, w, h, c, k = 1.8, extra = '') =>
+  `<path class="${c}" ${extra} d="M${f(x+j(k))} ${f(y+j(k))}L${f(x+w+j(k))} ${f(y+j(k))}L${f(x+w+j(k))} ${f(y+h+j(k))}L${f(x+j(k))} ${f(y+h+j(k))}Z"/>`;
+const P = (d, c, extra = '') => `<path class="${c}" ${extra} d="${d}"/>`;
+const C = (x, y, r, c, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}" ${extra}/>`;
+const S = (d, v, w, cls = '', extra = '') => `<path class="ln ${cls}" ${extra} d="${d}" style="stroke:var(--${v});stroke-width:${w}"/>`;
+const at = (x, y) => `style="transform-origin:${x}px ${y}px"`;
+
+/* ───────── 七樣東西 ───────── */
+const ITEMS = [
+  { id:'about', label:'關於我', tag:[215,700], hit:[120,130,190,540], bg:'c',
+    beams:[['M164 158L268 158L300 650L104 650Z','g',[215,150]],['M104 650L300 650L322 704L76 704Z','o',[215,650]]] },
+  { id:'learn', label:'教學', tag:[430,700], hit:[325,170,215,500], bg:'g',
+    beams:[['M286 650V338A144 158 0 0 1 574 338V650Z','o',[430,214]],['M286 650H574L596 700H264Z','r',[430,650]]] },
+  { id:'game', label:'遊戲與互動', tag:[712,553], hit:[600,345,212,225], bg:'g',
+    beams:[['M626 346L826 336L872 650L574 650Z','g',[725,430]],['M574 650H872L930 742H520Z','o',[725,650]]] },
+  { id:'drawing', label:'繪圖', tag:[905,553], hit:[824,390,160,185], bg:'c',
+    beams:[['M862 407L905 414L996 502L812 502Z','c',[884,404]]] },
+  { id:'video', label:'影像與投影', tag:[1120,326], hit:[990,70,262,276], bg:'o',
+    beams:[['M1106 98L1134 98L1262 122L1256 304L984 304L978 122Z','o',[1120,96]]] },
+  { id:'music', label:'音樂', tag:[1110,700], hit:[985,440,240,215], bg:'r',
+    beams:[['M950 650A160 232 0 0 1 1270 650Z','r',[1110,600]],['M1000 650A110 160 0 0 1 1220 650Z','o',[1110,600]]] },
+  { id:'installation', label:'裝置與動力', tag:[1376,700], hit:[1254,200,240,460], bg:'o',
+    beams:[['M1332 246L1420 246L1520 650L1232 650Z','o',[1376,236]],['M1348 246L1404 246L1462 650L1290 650Z','g',[1376,236]],['M1232 650H1520L1560 704H1206Z','r',[1376,650]]] },
+];
+const EXTRA = { works: { label:'作品', bg:'c' } };
+const WORKS = {
+  get works() { return ['game','installation','video','music','drawing'].flatMap((k) => WORKS[k]); },
+  game:[['我的塗鴉活啦','遊戲'],['Win98 雜貨桌面','製作中']],
+  installation:[['螺絲起子鎖螺絲起子','製作中'],['於此、與此','概念'],['時光機','完成']],
+  video:[['中秋詠月','影片'],['球幕沉浸投影','學習練習'],['東門城投影','學習練習']],
+  music:[['遊戲配樂與音效','音樂']], drawing:[['繪圖選集','圖庫']],
+  learn:[['Unity 與遊戲開發',''],['Shader、創意程式、TouchDesigner',''],['硬體與製作',''],['Blender、音樂、影像流程',''],['繪圖心得與學習紀錄','']],
+  about:[['林士恩 Shi-en Lin',''],['清大科技藝術，在新竹','']],
+};
+
+const books = (x0, y, list) => { let x = x0; return list.map(([w, h, c, b, stripe]) => {
+  const s = `<g class="${b ? 'book b' + b : ''}" ${at(x + w/2, y)}>${R(x, y - h, w - 2, h, c, 1.2)}${stripe ? R(x + 3, y - h + 12, w - 8, 7, stripe, .6) : ''}</g>`;
+  x += w; return s; }).join(''); };
+
+function art() {
+  seed = 7;
+  const o = {};
+  o.about =
+    P('M162 158L192 130L240 130L270 158Z','n') + S('M216 134V112','n',6) +
+    R(134,186,162,128,'r') + R(145,197,140,106,'o') +
+    `<g class="photo" ${at(178,206)}>${R(156,204,46,58,'c',1.2,'transform="rotate(-6 178 206)"')}<g transform="rotate(-6 178 206)">${R(161,209,36,36,'n',.6)}${C(179,224,8,'g')}${P('M165 245C167 233 191 233 193 245Z','r')}</g>${C(178,207,3.5,'r')}</g>` +
+    R(214,208,54,34,'c',1.5,'transform="rotate(3 240 208)"') + S('M222 219H258M222 229H248','n',3) +
+    R(222,256,38,38,'g',1.5,'transform="rotate(-4 240 270)"') + S('M232 268Q240 262 248 270T234 284','r',3.5) +
+    R(160,276,46,20,'n',1) + S('M168 286H196','c',3) +
+    R(140,346,150,11,'n',1) + C(182,360,5,'n') + C(256,360,5,'n') +
+    `<g class="coat" ${at(182,360)}>${P('M182 362L160 380L142 470L156 474L162 436L156 556L212 558L204 436L212 474L226 468L206 380Z','r')}${P('M182 364L172 384L183 412L194 384Z','c')}${S('M183 412V552','n',3)}${C(190,440,3.5,'g')}${C(190,474,3.5,'g')}${C(190,508,3.5,'g')}</g>` +
+    `<g>${S('M242 400L256 362L270 400','n',4)}${P('M232 398L281 396L286 468L228 470Z','c')}${P('M257 412L262 426L277 427L265 436L269 451L257 442L244 451L249 436L237 427L252 426Z','o')}</g>` +
+    P('M150 650V634L166 632L172 641L190 643V650Z','n') + P('M200 650V634L216 632L222 641L240 643V650Z','n');
+
+  o.learn =
+    `<g class="lantern" ${at(446,172)}>${C(446,208,30,'c')}${S('M418 198Q446 206 474 198M417 212Q446 221 475 212M424 225Q446 232 468 225','g',2.5)}${R(434,174,24,7,'n',.8)}${R(434,235,24,7,'n',.8)}</g>` +
+    P('M352 210L394 208L388 242L358 242Z','r') + P('M373 212C340 206 336 172 342 156C362 168 374 186 373 212Z','n') + P('M373 212C370 176 382 152 398 146C404 172 394 198 373 212Z','n') + P('M373 212C388 196 404 190 418 192C412 208 394 216 373 212Z','n') +
+    R(330,242,200,408,'n',2) +
+    [252,352,452,552].map((y) => R(341,y,178,88,'d',1)).join('') +
+    books(346,340,[[18,70,'r',1,'c'],[14,62,'c'],[22,76,'o',2,'n'],[16,66,'g'],[13,72,'c',3],[20,58,'r'],[24,74,'g',4,'r']]) + `<g transform="rotate(14 496 340)">${R(484,280,14,58,'c',1)}</g>` +
+    books(346,440,[[26,60,'g',2,'n'],[16,72,'r'],[16,72,'r'],[16,72,'r',1]]) + R(430,422,76,16,'c') + R(436,406,64,16,'o') + R(442,392,54,14,'r') +
+    P('M354 540V496L396 494V540Z','o') + R(354,508,42,8,'c',.6) + books(404,540,[[15,74,'c',3],[20,64,'g'],[14,70,'r',4,'g'],[18,60,'c'],[16,76,'o',1],[14,66,'g']]) +
+    R(350,574,74,64,'r') + R(374,592,26,8,'c',.6) + R(434,584,76,54,'g') + R(459,600,26,8,'n',.6);
+
+  o.game =
+    R(676,484,72,16,'c') +
+    P('M646 380L804 376L808 484L642 487Z','c') + P('M660 391L790 388L792 470L658 472Z','n') +
+    S('M676 412H716M676 428H740M676 444H700','g',4,'boot') +
+    `<g><path class="r padL" d="M668 418h7v26h-7z"/><path class="g padR" d="M776 418h7v26h-7z"/><circle class="c ball" cx="725" cy="431" r="6"/></g>` +
+    C(786,479,3.5,'r') +
+    P('M612 470H640V500H614Z','r') + S('M612 476Q600 478 603 488T613 492','r',4) +
+    S('M620 462Q616 452 622 446T620 432','c',4,'steam') + S('M631 462Q627 454 632 448T631 438','c',4,'steam');
+
+  o.drawing =
+    R(944,492,42,9,'n',1) + S('M965 494L974 430L906 396','n',7) + C(974,430,7,'r') +
+    P('M900 378L920 400L896 420L858 406Z','r') +
+    P('M846 440L924 434L930 499L842 500Z','c') + S('M852 440v-6M866 439v-6M880 438v-6M894 437v-6M908 436v-6','n',3.5) +
+    S('M862 486C858 458 878 446 890 454C906 464 902 488 884 488C874 488 870 478 878 474','r',4,'draw','pathLength="100"') +
+    S('M906 484L912 452L920 484M908 474H918','n',3.5,'draw d2','pathLength="100"') + S('M858 494H918','o',3.5,'draw d3','pathLength="100"') +
+    `<g class="pencil">${P('M914 494L952 462L958 469L920 500Z','g')}${P('M914 494L920 500L910 503Z','n')}</g>`;
+
+  o.video =
+    S('M1120 70V80','n',8) + R(1088,76,64,24,'n',1.5) + C(1120,99,8,'g') +
+    R(992,124,256,13,'n',1.4) + R(1006,137,228,148,'c',1.5) + R(1002,284,236,9,'n',1) + S('M1120 293V306','n',3) +
+    `<svg x="1014" y="144" width="212" height="134" viewBox="0 0 212 134"><rect width="212" height="134" class="g"/>` +
+      `<g class="sun">${C(112,62,29,'r')}</g>` + P('M-6 134L46 66L84 102L122 56L176 112L222 84V140H-6Z','o') + P('M-6 140L30 104L72 130L138 98L222 134V140Z','n') +
+      `<g class="bird">${S('M92 28Q100 18 106 28Q112 18 120 28','n',4)}</g></svg>`;
+
+  const keys = [...Array(10)].map((_, i) => `<g class="key" style="animation-delay:${[0,.24,.48,.72,.24,.48,0,.72,.48,.24][i]}s">${R(1022 + i*17.6, 506, 15.5, 22, 'c', .5)}</g>`).join('');
+  o.music =
+    `<circle cx="1110" cy="604" r="74" class="ln ring" ${at(1110,604)} stroke="#EAE2B7" stroke-width="6"/><circle cx="1110" cy="604" r="74" class="ln ring r2" ${at(1110,604)} stroke="#EAE2B7" stroke-width="6"/>` +
+    S('M1034 536L1186 648M1186 536L1034 648','n',9) +
+    R(1064,560,92,90,'c',2) + `<g class="cone" ${at(1110,610)}>${C(1110,610,30,'n')}${C(1110,610,12,'r')}</g>` + C(1078,574,4,'n') + C(1092,574,4,'n') + C(1106,574,4,'r') +
+    R(1008,496,204,42,'n',2) + keys + [0,1,3,4,5,7,8].map((i) => R(1034 + i*17.6, 504, 8, 13, 'd', .4)).join('') +
+    S('M1200 496C1212 470 1224 486 1216 510','r',5);
+
+  const driver = (x, y, rot, hc, cls) => `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="${cls}">${R(-30,-7,34,14,hc,1)}${R(-24,-7,4,14,'n',.3)}${R(-14,-7,4,14,'n',.3)}${R(4,-3,34,6,'n',.5)}${P('M38 -5L46 -2V2L38 5Z','n')}</g></g>`;
+  o.installation =
+    `<g class="pendant" ${at(1376,70)}>${S('M1376 70V210','n',5)}${P('M1356 206L1396 206L1424 248L1328 248Z','r')}${P('M1350 248H1402L1394 257H1358Z','c')}</g>` +
+    R(1272,318,208,146,'c',2) +
+    [...Array(40)].map((_, i) => C(1288 + (i%10)*19.5, 334 + Math.floor(i/10)*38, 2.4, 'o')).join('') +
+    P('M1290 342H1330V356H1318V400H1302V356H1290Z','r') +
+    P('M1346 340H1362V378L1357 382V424H1351V382L1346 378Z','n') + P('M1374 340H1390V378L1385 382V414H1379V382L1374 378Z','r') +
+    P('M1406 344L1466 340L1468 356L1408 378Z','n') + P('M1448 336L1476 334L1478 362L1452 360Z','o') +
+    S('M1424 440C1406 420 1412 400 1424 396M1440 440C1458 420 1452 400 1440 396','r',7) + S('M1294 446Q1306 420 1318 446T1342 446','n',5) +
+    S('M1286 520C1282 500 1296 492 1294 478M1348 520C1352 506 1342 500 1346 492M1412 520C1406 508 1420 506 1416 500','n',4) +
+    driver(1308,480,9,'r','twist') + driver(1364,492,-8,'g','twist tw2') + driver(1426,500,7,'r','twist') +
+    R(1246,520,250,18,'r',1.8) + R(1262,538,16,112,'n',1.5) + R(1464,538,16,112,'n',1.5) + R(1278,560,186,9,'n',1) +
+    R(1296,590,72,60,'c',2) + S('M1296 610H1368M1332 590V650','r',4) + R(1384,606,64,44,'r',2) + R(1384,606,64,12,'n',1);
+  return o;
+}
+
+/* 書桌、椅子、地毯：不屬於任何入口 */
+const desk = () => R(588,500,400,15,'o',1.5) + R(606,515,13,135,'n',1.5) + R(866,515,106,135,'r',1.5) + R(876,582,86,26,'o',1) + R(876,614,86,28,'o',1) + C(919,595,4.5,'n') + C(919,628,4.5,'n');
+const chair = () => P('M700 588C700 574 782 570 786 586L792 652C792 664 706 668 702 654Z','r') + P('M690 668L802 662L808 684L688 690Z','n') + S('M748 688V728M748 726L700 750M748 726L798 748M748 726V756','n',8);
+const rug = () => `<ellipse cx="750" cy="764" rx="368" ry="62" class="r"/><ellipse cx="750" cy="764" rx="322" ry="50" class="o"/><ellipse cx="750" cy="764" rx="276" ry="39" class="r"/>`;
+const win = () => {
+  const b = [[652,232],[668,232],[652,254],[668,254],[784,214],[784,236],[800,236]];
+  return `<g><path d="M628 112L826 109L828 318L626 320Z" fill="#477587"/><svg x="640" y="122" width="174" height="184" viewBox="640 122 174 184"><rect x="640" y="122" width="174" height="184" fill="#00141F"/>
+    <circle cx="764" cy="160" r="20" fill="#EAE2B7"/><circle cx="755" cy="154" r="17" fill="#00141F"/>
+    <path d="M640 306V218L686 216V262L716 260V306ZM742 306V250L770 248V198L814 196V306Z" fill="#042A40"/>
+    ${b.map(([x,y]) => `<rect class="win" x="${x}" y="${y}" width="10" height="13"/>`).join('')}
+    <g class="rain">${[...Array(34)].map((_, i) => `<path d="M${640 + (i*37)%200} ${70 + (i*53)%250}l-4 13" stroke="#477587" stroke-width="2.5"/>`).join('')}</g></svg>
+    <path d="M722 120L731 120L732 308L723 308ZM640 208L814 206L814 215L640 217Z" fill="#477587"/>
+    <path d="M610 100H662C658 180 650 250 628 330H606Z" fill="#184159"/><path d="M792 98H846L850 330H826C806 250 798 180 792 98Z" fill="#184159"/><path d="M602 94L852 90V101L602 105Z" fill="#00202F"/></g>`;
+};
+
+function render() {
+  const a = art();
+  const groups = (cls) => ITEMS.map((i) => `<g class="ob" data-o="${i.id}">${a[i.id]}</g>`).join('');
+  const beams = (mask) => ITEMS.map((i) => i.beams.map(([d, c, [x, y]]) =>
+    `<path class="beam ${mask ? '' : c}" ${mask ? 'fill="#fff"' : ''} data-l="${i.id}" d="${d}" ${at(x, y)}/>`).join('')).join('');
+  document.getElementById('room').innerHTML = `
+  <svg class="room" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="夜晚的房間">
+    <defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">${beams(true)}</mask></defs>
+    <path d="M0 0H1600V900H0Z" fill="#003049"/>
+    <path d="M0 0H1600L1500 70H100Z" fill="#001D2E"/>
+    <path d="M0 0L100 70V650L0 760Z" fill="#00263B"/><path d="M1600 0L1500 70V650L1600 760Z" fill="#00263B"/>
+    <path d="M100 650H1500L1600 760V900H0V760Z" fill="#001D2E"/>
+    <path d="M100 640H1500V651H100Z" fill="#0B3A54"/>
+    ${[260,520,1080,1340].map((x) => `<path d="M${x} 651L${800 + (x-800)*1.5} 900" stroke="#00263B" stroke-width="4"/>`).join('')}
+    ${win()}
+    <g class="night">${rug()}${desk()}${groups()}</g>
+    ${beams(false)}
+    <g class="lit" mask="url(#m)">${rug()}${desk()}${groups()}</g>
+    <g class="night">${chair()}</g><g class="lit" mask="url(#m)">${chair()}</g>
+    ${ITEMS.map((i) => { const [x, y] = i.tag, w = i.label.length * 24 + 30, [hx, hy, hw, hh] = i.hit; seed = x;
+      return `<a class="spot" href="#${i.id}" data-s="${i.id}"><rect class="hit" x="${hx}" y="${hy}" width="${hw}" height="${hh}"/>${R(x - w/2, y - 21, w, 42, 'tag', 2.5)}<text x="${x}" y="${y + 8.5}">${i.label}</text></a>`; }).join('')}
+    <g class="doodle" id="doodle" role="img" aria-label="塗鴉小人"><rect x="-34" y="-110" width="68" height="116" fill="transparent"/><path class="ln" stroke="#EAE2B7" stroke-width="4.8"/></g>
+    <g class="fore" id="fore" fill="#000F18">
+      <path d="M-30 930C10 790 -10 700 -60 620C60 640 96 760 70 930ZM20 930C40 800 110 720 206 712C196 800 140 880 90 930ZM-40 930C70 860 170 850 262 886C190 930 90 950 -40 940Z"/>
+      <path d="M1640 930V800L1484 812L1470 930Z"/><path d="M1500 812C1496 770 1530 752 1560 760L1572 804Z"/>
+    </g>
+  </svg>`;
+}
+render();
+
+/* ───────── 燈 ───────── */
+const $ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement, room = document.getElementById('room'), page = document.getElementById('page');
+const lit = new Set(store.get('yao-room-lights', []));
+const paint = (id, on) => $(`[data-l="${id}"]`).forEach((n) => n.classList.toggle('on', on));
+const act = (id, on) => { $(`[data-o="${id}"]`).forEach((n) => n.classList.toggle('act', on)); $(`[data-s="${id}"]`).forEach((n) => n.classList.toggle('now', on)); };
+const windows = () => $('.win').forEach((w, i) => w.classList.toggle('on', i < lit.size));
+let current = null;
+function look(id) {
+  if (current === id) return;
+  if (current) { act(current, false); paint(current, lit.has(current) || current === 'game'); }
+  current = id;
+  if (id) { paint(id, true); act(id, true); const it = ITEMS.find((i) => i.id === id); man.goto(it.tag[0] + it.label.length * 12 + 48); }
+}
+function wake() { // 進門後，燈一盞一盞亮回來
+  windows();
+  const order = [...new Set(['game', ...lit])]; // 電腦永遠開著
+  order.forEach((id, n) => setTimeout(() => paint(id, true), calm ? 0 : 160 + n * 120));
+  man.enter();
+}
+
+/* ───────── 塗鴉小人：每一格重畫一次，線會抖 ───────── */
+const man = (() => {
+  const g = document.getElementById('doodle'), p = g.querySelector('path');
+  let x = 800, y = 826, tx = 800, t = 0, still = 0, jump = 0, dir = 1;
+  const w = () => (Math.random() - .5) * 3.2, q = (a, b) => `${f(a + w())} ${f(b + w())}`;
+  function draw() {
+    const run = Math.abs(tx - x) > 4, k = Math.sin(t * 1.35), sit = !run && still > 70;
+    const up = jump > 0 ? Math.sin((jump / 8) * Math.PI) * 46 : run ? Math.abs(Math.cos(t * 1.35)) * 7 : 0;
+    const h = sit ? -26 : -40, lean = run ? 7 * dir : 0;
+    const neck = [lean, h - 30], hip = [0, h];
+    const legs = sit ? [[24*dir, -14, 38*dir, 0], [16*dir, -10, 32*dir, 0]] : run ? [[k*17, -20, k*25 - 6*dir, -2 - (k>0?6:0)], [-k*17, -20, -k*25 - 6*dir, -2 - (k<0?6:0)]] : [[-7,-20,-10,0],[7,-20,10,0]];
+    const wave = Math.sin(t * .9) * 9;
+    const arms = run ? [[-k*15, h-14, -k*22 + 8*dir, h-22],[k*15, h-14, k*22 + 8*dir, h-22]]
+      : (current && !sit) || jump ? [[-14, h-16, -17, h-2],[17, h-40, 20 + wave, h-62]] : [[-13, h-14, -15, h+3],[13, h-14, 15, h+3]];
+    const hx = neck[0] + lean*.4, hy = neck[1] - 18, r = 17;
+    let d = `M${q(hx + r, hy)}`; for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI * 2; d += `L${q(hx + Math.cos(a)*r, hy + Math.sin(a)*r)}`; }
+    d += `M${q(...neck)}L${q(...hip)}`;
+    legs.forEach(([a,b,c,e]) => d += `M${q(...hip)}L${q(a,b)}L${q(c,e)}`);
+    arms.forEach(([a,b,c,e]) => d += `M${q(neck[0], neck[1]+5)}L${q(a,b)}L${q(c,e)}`);
+    d += `M${f(hx + 1*dir)} ${f(hy-3)}v2.5M${f(hx + 9*dir)} ${f(hy-3)}v2.5`;
+    p.setAttribute('d', d); g.setAttribute('transform', `translate(${f(x)} ${f(y - up)})`);
+  }
+  function tick() {
+    t++; const dx = tx - x;
+    if (Math.abs(dx) > 4) { dir = Math.sign(dx); x += Math.sign(dx) * Math.min(Math.abs(dx), 34); still = 0; } else still++;
+    if (jump) jump--;
+    draw();
+  }
+  g.addEventListener('click', () => { jump = 8; still = 0; });
+  draw(); if (!calm) setInterval(tick, 1000 / 12);
+  return { goto(v) { tx = v; if (calm) { x = tx; draw(); } }, enter() { if (!calm) { x = 1660; tx = 800; } } };
+})();
+
+$('.spot').forEach((s) => {
+  const id = s.dataset.s;
+  s.addEventListener('pointerenter', () => look(id));
+  s.addEventListener('pointerleave', () => look(null));
+  s.addEventListener('focus', () => { look(id); if (s.matches(':focus-visible')) s.scrollIntoView({ inline: 'center', block: 'nearest' }); });
+  s.addEventListener('blur', () => look(null));
+  s.addEventListener('click', (e) => { e.preventDefault(); const b = s.querySelector('.tag').getBoundingClientRect(); open(id, b.x + b.width/2, b.y + b.height/2); });
+});
+
+/* ───────── 光放大成一頁 ───────── */
+let from = null;
+function open(id, x, y) {
+  const it = EXTRA[id] ?? ITEMS.find((i) => i.id === id); if (!EXTRA[id]) { lit.add(id); store.set('yao-room-lights', [...lit]); windows(); }
+  from = document.activeElement;
+  page.style.setProperty('--x', x + 'px'); page.style.setProperty('--y', y + 'px'); page.style.background = `var(--${it.bg})`;
+  page.classList.toggle('red', it.bg === 'r'); root.classList.toggle('on-red', it.bg === 'r');
+  page.innerHTML = `<h1>${it.label}</h1><ul>${WORKS[id].map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul><button class="back" type="button">回到房間</button>`;
+  page.classList.remove('close'); page.getBoundingClientRect(); page.classList.add('open'); root.classList.add('paged'); room.inert = true;
+  const b = page.querySelector('.back'); b.onclick = close; b.focus({ preventScroll: true });
+}
+function close() {
+  if (!page.classList.contains('open')) return;
+  page.classList.replace('open', 'close'); root.classList.remove('paged', 'on-red'); room.inert = false; from?.focus?.({ preventScroll: true });
+  setTimeout(() => page.classList.remove('close'), calm ? 0 : 420);
+}
+addEventListener('keydown', (e) => e.key === 'Escape' && close());
+
+/* ───────── 門 ───────── */
+const center = () => { const s = room.querySelector('svg').getBoundingClientRect(); room.scrollLeft = s.width * .47 - innerWidth / 2; };
+const enterBtn = document.getElementById('enter');
+let moving = false;
+function goIn() {
+  if (moving) return; moving = true;
+  try { sessionStorage.setItem('yao-entered', '1'); } catch {}
+  root.classList.add('entering'); setTimeout(wake, calm ? 0 : 700);
+  setTimeout(() => { root.classList.remove('at-door', 'entering'); room.inert = false; room.focus({ preventScroll: true }); moving = false; }, calm ? 0 : 1250);
+}
+function goOut() { if (page.classList.contains('open')) close(); look(null); ITEMS.forEach((i) => paint(i.id, i.id === 'game')); root.classList.add('at-door'); room.inert = true; enterBtn.focus({ preventScroll: true }); }
+enterBtn.addEventListener('click', goIn);
+document.getElementById('leave').addEventListener('click', goOut);
+document.getElementById('home').addEventListener('click', (e) => { e.preventDefault(); close(); });
+$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); root.classList.remove('at-door'); room.inert = false; wake(); open(a.dataset.go, e.clientX || 120, e.clientY || 30); }));
+center(); addEventListener('resize', center);
+if (root.classList.contains('at-door')) { room.inert = true; paint('game', true); } else wake();
+
+/* 前景跟著滑鼠偏一點點，做出深度 */
+if (!calm && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => {
+  document.getElementById('fore').style.transform = `translate(${(-(e.clientX / innerWidth - .5) * 26).toFixed(1)}px, ${(-(e.clientY / innerHeight - .5) * 12).toFixed(1)}px)`;
+});
+</script>
+</body>
+</html>

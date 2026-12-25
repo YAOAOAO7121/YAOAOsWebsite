@@ -1,0 +1,73 @@
+---
+// 每一頁共用的外框：<head>、字型、底色、頁首
+import '@fontsource/huninn/index.css';
+import '@fontsource-variable/noto-sans-tc/index.css';
+import '../styles/tokens.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** dark：深藍底（房間、作品）；paper：米黃底（教學、關於） */
+  tone?: 'dark' | 'paper';
+  /** 這一頁的英文版路徑，沒有就不填 */
+  enPath?: string;
+}
+const { title, description, tone = 'dark', enPath } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW" data-tone={tone}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <Header enPath={enPath} />
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.9;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-title);
+    font-weight: 400;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  /* 畫面上看不到，但螢幕報讀器讀得到 */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,40 @@
+/* 顏色和字體只在這裡定義，其他檔案一律用變數。
+   哪些顏色可以疊在一起，看 docs/SPEC.md 4.2 */
+:root {
+  --c: #EAE2B7; /* Vanilla Custard：深色頁面的文字、閱讀頁底色 */
+  --g: #FCBF49; /* Sunflower Gold：光、深色頁面的連結與聚焦框 */
+  --o: #F77F00; /* Vivid Tangerine：光、色塊 */
+  --r: #D62828; /* Flag Red：光、地板、色塊；不能放小字 */
+  --n: #003049; /* Deep Space Blue：夜晚的牆、深色底、淺色頁面的文字 */
+  --d: #001D2E; /* 輔助色：天花板、地板、標籤底 */
+  --r-ink: #A81E1E; /* 輔助色：米黃底上的小字連結 */
+
+  --font-title: 'Huninn', 'Noto Sans TC Variable', sans-serif; /* 只有一種粗細，不要加粗 */
+  --font-body: 'Noto Sans TC Variable', sans-serif;
+  --font-code: ui-monospace, Consolas, monospace;
+}
+
+/* 房間關燈的樣子：同一張圖只換這組顏色（SPEC 3.3），只在房間裡用 */
+.night {
+  --c: #477587;
+  --g: #34637A;
+  --o: #245068;
+  --r: #184159;
+  --n: #00202F;
+  --d: #00141F;
+}
+
+/* 頁面調性（SPEC 4.3） */
+[data-tone='dark'] {
+  --bg: var(--n);
+  --ink: var(--c);
+  --link: var(--g);
+  --focus: var(--g);
+  color-scheme: dark;
+}
+[data-tone='paper'] {
+  --bg: var(--c);
+  --ink: var(--n);
+  --link: var(--r-ink);
+  --focus: var(--n);
+}

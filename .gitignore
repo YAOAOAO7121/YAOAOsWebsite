@@ -1,0 +1,13 @@
+# 套件與建置結果
+node_modules/
+dist/
+.astro/
+
+# 本機設定與機密
+.env
+.env.*
+.claude/
+
+# 系統檔
+.DS_Store
+Thumbs.db
