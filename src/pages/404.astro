@@ -12,8 +12,8 @@ import { pageUrl } from '../lib/url';
   <main id="room">
     <Room blackout />
     <div>
-      <h1>TODO：停電時要寫的話</h1>
-      <p lang="en">TODO：等中文那句定了，照著翻成英文</p>
+      <h1>停電了，這裡什麼都沒有。</h1>
+      <p lang="en">The power’s out. There’s nothing here.</p>
       <nav aria-label="回首頁 Home">
         <a href={pageUrl('zh', '')}>回首頁</a>
         <a href={pageUrl('en', '')} lang="en" hreflang={ui.en.code}>Home</a>
@@ -39,6 +39,7 @@ import { pageUrl } from '../lib/url';
     font-size: clamp(24px, min(8vw, 7dvh), 64px);
     line-height: 1.35;
     text-wrap: balance;
+    word-break: keep-all; /* 只在標點換行，手機上才不會斷在詞中間 */
   }
   p {
     margin: 0;

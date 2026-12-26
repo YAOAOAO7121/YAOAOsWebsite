@@ -6,22 +6,9 @@
   "introEn": "Hi, I’m Shi-en Lin, a student of technology and art. My work wanders along the border between the senses and technology.\n\nI believe you have to cross fields to see the really interesting gaps. That is why I study 3D modeling, interactive installations, circuit board design and sound art all at once. It is not that I can’t focus; each field is telling me a different story.\n\nI’m in Hsinchu for now, still exploring experiences that make people stop in their tracks.",
   "contacts": [
     {
-      "label": "信箱",
-      "labelEn": "Email",
-      "text": "TODO：聯絡信箱"
-    },
-    {
       "label": "GitHub",
       "text": "YAOAOAO7121",
       "url": "https://github.com/YAOAOAO7121"
-    },
-    {
-      "label": "Instagram",
-      "text": "TODO：帳號"
-    },
-    {
-      "label": "Behance",
-      "text": "TODO：帳號"
     }
   ]
 }

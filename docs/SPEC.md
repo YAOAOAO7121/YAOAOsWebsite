@@ -312,7 +312,7 @@
 - 不放學號、住址、電話、課表
 - 還沒確認的作品先設 `draft: true`；年份、狀態這種不能填 `TODO：` 的欄位先放暫定值，並列進問我的清單
 - 草稿在 `npm run dev` 看得到，正式建置時不輸出
-- 寫一支 `scripts/check-content.mjs`：非草稿的內容裡還有 `TODO：` 就報錯。只在部署時執行，不擋平常的建置
+- 寫一支 `scripts/check-content.mjs`：非草稿的內容裡還有 `TODO` 就報錯（冒號打成半形也算）。只在部署時執行，不擋平常的建置
 
 ---
 
@@ -496,6 +496,10 @@ permissions:
   contents: read
   pages: write
   id-token: write
+# 在後台連續存檔時一個一個來，舊的才不會蓋掉新的
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -503,6 +507,9 @@ jobs:
       - uses: actions/checkout@v7
       - run: node scripts/check-content.mjs
       - uses: withastro/action@v6
+        with:
+          node-version: 26 # 和本機一樣
+          build-cmd: npx astro check && npm run build
   deploy:
     needs: build
     runs-on: ubuntu-latest

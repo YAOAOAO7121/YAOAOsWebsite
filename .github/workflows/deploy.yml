@@ -1,0 +1,34 @@
+# 推到 main 就檢查、建置、部署到 GitHub Pages（SPEC 6.5）。後台存檔也是推到 main，所以也會走這裡。
+# 任何一步失敗就不部署，網站維持舊的樣子
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+# 在後台連續存檔時一個一個來，舊的才不會蓋掉新的
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/check-content.mjs
+      - uses: withastro/action@v6
+        with:
+          node-version: 26 # 和本機一樣
+          build-cmd: npx astro check && npm run build
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
