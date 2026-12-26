@@ -5,9 +5,9 @@
 import { url } from '../lib/url';
 ---
 
-<script is:inline define:vars={{ home: url('') }}>
+<script is:inline define:vars={{ homes: [url(''), url('en/')] }}>
   const root = document.documentElement;
-  const isHome = location.pathname === home;
+  const isHome = homes.includes(location.pathname);
   const KEY = 'yao-light'; // 離開房間時，光從畫面的哪裡放大
   let clicked;
 
@@ -37,7 +37,11 @@ import { url } from '../lib/url';
   }
 
   addEventListener('click', ({ target }) => (clicked = target.closest('a')), true);
-  addEventListener('pageswap', ({ activation }) => store(isHome && activation?.entry && lamp(activation.entry.url)));
+  addEventListener('pageswap', ({ activation }) => {
+    const to = isHome && activation?.entry?.url;
+    // 中文房間換到英文房間，還是同一間，不用把光放大
+    store(to && !homes.includes(new URL(to).pathname) && lamp(to));
+  });
   addEventListener('pagereveal', ({ viewTransition }) => {
     clicked = undefined;
     const light = isHome ? lamp(window.navigation?.activation?.from?.url ?? document.referrer) : take();

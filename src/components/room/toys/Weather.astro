@@ -1,12 +1,17 @@
 ---
 // 窗戶的按鈕，和滑到時跳出來的時間（SPEC 3.5）。圖在 Window.astro，程式在 src/lib/weather.ts
+import { ui } from '../../../i18n/ui';
+import { langOf } from '../../../lib/url';
 import Toy from './Toy.astro';
+
+const lang = langOf(Astro.url);
+const paper = lang === 'en' ? 'M637 270L818 267L816 309L639 311Z' : 'M647 270L808 267L806 309L649 311Z';
 ---
 
-<Toy id="window" label="窗戶" hit={[628, 104, 200, 220]} stand={820}>
+<Toy id="window" label={ui[lang].window} hit={[628, 104, 200, 220]} stand={820}>
   <path class="edge" fill="none" d="M628 112L826 109L828 318L626 320Z" />
   <g class="time">
-    <path fill="var(--d)" d="M647 270L808 267L806 309L649 311Z" />
+    <path fill="var(--d)" d={paper} />
     <text x="727" y="298"></text>
   </g>
 </Toy>

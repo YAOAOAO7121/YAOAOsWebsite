@@ -1,11 +1,11 @@
 ---
 // 一張作品海報：標題和篩選也是其中一塊，其他每塊是一件作品，無縫拼滿（SPEC 4.3）
-import { categoryLabel, type Category } from '../i18n/ui';
+import { ui, type Category } from '../i18n/ui';
 import { categoryTone } from '../lib/categories';
 import type { Work } from '../lib/content';
 import { mosaic } from '../lib/mosaic';
 import { cut } from '../lib/paper';
-import { url } from '../lib/url';
+import { langOf, pageUrl } from '../lib/url';
 import Tag from './Tag.astro';
 import WorkTile from './WorkTile.astro';
 
@@ -15,12 +15,14 @@ interface Props {
   works: Work[];
 }
 const { category, works } = Astro.props;
+const lang = langOf(Astro.url);
+const t = ui[lang];
 const areas = mosaic(works.length);
 const filters = [
-  { text: '全部', href: url('works/'), current: !category },
-  ...(Object.keys(categoryLabel) as Category[]).map((id) => ({
-    text: categoryLabel[id],
-    href: url(`works/?c=${id}`),
+  { text: t.all, href: pageUrl(lang, 'works/'), current: !category },
+  ...(Object.keys(t.category) as Category[]).map((id) => ({
+    text: t.category[id],
+    href: pageUrl(lang, `works/?c=${id}`),
     current: id === category,
   })),
 ];
@@ -32,13 +34,13 @@ const filters = [
   data-tone={category ? categoryTone[category] : 'dark'}
 >
   <div class="intro" data-count={Math.min(works.length, 2)} style={`clip-path: ${cut(category ?? 'all')}`}>
-    <h1>{category ? categoryLabel[category] : '作品'}</h1>
-    <nav aria-label="作品分類">
+    <h1>{category ? t.category[category] : t.works}</h1>
+    <nav aria-label={t.filters}>
       <ul role="list">
         {filters.map((filter) => <li><Tag {...filter} /></li>)}
       </ul>
     </nav>
-    {works.length === 0 && <p>{category ? '這一類的作品還在整理。' : '作品還在整理。'}</p>}
+    {works.length === 0 && <p>{category ? t.emptyCategory : t.empty}</p>}
   </div>
   <ul class="works" role="list">
     {works.map((work, i) => <li style={`--area: ${areas[i]}`}><WorkTile work={work} /></li>)}

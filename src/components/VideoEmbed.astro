@@ -3,6 +3,8 @@
 // 沒有 JavaScript、或網址不是這兩家時，就是一個通往影片的連結
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { ui } from '../i18n/ui';
+import { langOf } from '../lib/url';
 
 interface Props {
   url: string;
@@ -22,7 +24,7 @@ const player = youtube
 
 <a class="video" href={url} data-player={player} data-title={title}>
   {cover && <Image src={cover} alt="" widths={[640, 1280, 1920]} sizes="100vw" />}
-  <span class="play">播放影片</span>
+  <span class="play">{ui[langOf(Astro.url)].play}</span>
 </a>
 
 <script>

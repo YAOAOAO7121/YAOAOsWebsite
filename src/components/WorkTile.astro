@@ -1,11 +1,11 @@
 ---
 // 作品色塊，像一張色票：上面是封面圖（還沒有圖就是那一類的光），下面是名稱
 import { Image } from 'astro:assets';
-import { categoryLabel, statusLabel } from '../i18n/ui';
+import { ui } from '../i18n/ui';
 import { categoryTone } from '../lib/categories';
 import { workSlug, type Work } from '../lib/content';
 import { cut } from '../lib/paper';
-import { url } from '../lib/url';
+import { langOf, pageUrl } from '../lib/url';
 import Light from './Light.astro';
 import Tag from './Tag.astro';
 
@@ -15,11 +15,13 @@ interface Props {
 const { work } = Astro.props;
 const { title, category, status, year, cover } = work.data;
 const slug = workSlug(work);
+const lang = langOf(Astro.url);
+const t = ui[lang];
 ---
 
 <a
   class="tile"
-  href={url(`works/${slug}/`)}
+  href={pageUrl(lang, `works/${slug}/`)}
   data-tone={categoryTone[category]}
   style={`clip-path: ${cut(slug)}`}
 >
@@ -27,9 +29,9 @@ const slug = workSlug(work);
     {cover ? <Image src={cover} alt="" widths={[480, 800, 1200, 1800]} sizes="(min-width: 900px) 58vw, 100vw" /> : <Light category={category} seed={slug} />}
   </span>
   <span class="label">
-    <Tag text={categoryLabel[category]} />
+    <Tag text={t.category[category]} />
     <h2>{title}</h2>
-    <span>{statusLabel[status]}　{year}</span>
+    <span>{t.status[status]}　{year}</span>
   </span>
 </a>
 

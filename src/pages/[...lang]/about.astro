@@ -1,0 +1,98 @@
+---
+// 關於頁：米黃底深藍字（SPEC 4.3）。文字在 src/content/about/about.json，從後台改
+import LightTransition from '../../components/LightTransition.astro';
+import { ui } from '../../i18n/ui';
+import Base from '../../layouts/Base.astro';
+import { getAbout } from '../../lib/content';
+import { share } from '../../lib/share';
+import { langOf, langPaths } from '../../lib/url';
+import '../../styles/prose.css';
+import '../../styles/rows.css';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const { name, summary, paragraphs, contacts } = await getAbout(lang);
+---
+
+<Base title={t.entry.about + t.site} description={summary} tone="paper" both="about/" image={share.about}>
+  <LightTransition slot="head" />
+  <main>
+    <h1>{t.entry.about}</h1>
+    <p class="name">{name}</p>
+    <div class="prose">
+      {paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+
+    {
+      contacts.length > 0 && (
+        <>
+          <h2>{t.contact}</h2>
+          <ul class="rows" role="list">
+            {contacts.map(({ label, text, url }) => (
+              <li>
+                <span>{label}</span>
+                {url ? <a href={url}>{text}</a> : <span>{text}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </main>
+</Base>
+
+<script>
+  import { visit } from '../../lib/lights';
+
+  visit('about'); // 房間裡的這盞燈從此留著（SPEC 3.4）
+</script>
+
+<style>
+  main {
+    padding: calc(var(--header) + 12px) 26px 96px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 8vw, 112px);
+    line-height: 1.05;
+  }
+  .name {
+    margin: 0.6em 0 1.6em;
+    font-family: var(--font-title);
+    font-size: clamp(21px, 2.2vw, 30px);
+    line-height: 1.4;
+  }
+  h2 {
+    margin: 72px 0 0.7em;
+    font-size: 30px;
+    line-height: 1.35;
+  }
+  /* 桌機：大標題在左邊，內容都在右邊同一欄 */
+  @media (width >= 900px) {
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 26px;
+      align-items: first baseline;
+    }
+    main > * {
+      grid-column: 2;
+    }
+    main > h1 {
+      grid-column: 1;
+    }
+    .name {
+      margin-top: 0;
+    }
+    .rows {
+      max-width: calc(38 * 17px);
+    }
+  }
+  @media (max-width: 700px) {
+    main {
+      padding-inline: 16px;
+    }
+  }
+</style>

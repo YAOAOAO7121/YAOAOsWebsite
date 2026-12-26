@@ -1,10 +1,12 @@
 ---
 // 便條紙：就是「繪圖」的素描本（SPEC 3.5）。點一下拿到眼前（SketchbookInHand.astro），程式在 src/lib/sketch.ts。
 // 素描本的圖在 objects/drawing.astro；桌燈、標籤和抽屜是入口
+import { ui } from '../../../i18n/ui';
+import { langOf } from '../../../lib/url';
 import Toy from './Toy.astro';
 ---
 
-<Toy id="sketchbook" label="拿起素描本，畫一筆" hit={[824, 424, 160, 88]} stand={977} light="drawing">
+<Toy id="sketchbook" label={ui[langOf(Astro.url)].pickSketchbook} hit={[824, 424, 160, 88]} stand={977} light="drawing">
   <path class="edge" fill="none" d="M846 434L925 429L931 501L841 502Z" />
 </Toy>
 

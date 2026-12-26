@@ -2,6 +2,7 @@
 // 教學內頁：米黃底，像開著燈讀書，沒有裝飾動畫（SPEC 4.3、5.3）
 import { topicLabel } from '../i18n/ui';
 import { workSlug, type Article, type Work } from '../lib/content';
+import { share } from '../lib/share';
 import { url } from '../lib/url';
 import '../styles/prose.css';
 import Base from './Base.astro';
@@ -26,7 +27,7 @@ const dates = [
 ];
 ---
 
-<Base title={`${title}｜YAOAOAO`} description={summary} tone="paper">
+<Base title={`${title}｜YAOAOAO`} description={summary} tone="paper" image={share.learn}>
   <main>
     <div class="head">
       <h1>{title}</h1>

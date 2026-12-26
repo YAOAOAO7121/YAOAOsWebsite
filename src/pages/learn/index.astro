@@ -4,6 +4,7 @@ import LightTransition from '../../components/LightTransition.astro';
 import { topicLabel } from '../../i18n/ui';
 import Base from '../../layouts/Base.astro';
 import { getArticles, inSeries, type Article } from '../../lib/content';
+import { share } from '../../lib/share';
 import { url } from '../../lib/url';
 import '../../styles/rows.css';
 
@@ -22,7 +23,7 @@ function grouped(list: Article[]) {
 }
 ---
 
-<Base title="教學｜YAOAOAO" description="我寫的教學和學習筆記。" tone="paper">
+<Base title="教學｜YAOAOAO" description="我寫的教學和學習筆記。" tone="paper" image={share.learn}>
   <LightTransition slot="head" />
   <main>
     <h1>教學</h1>

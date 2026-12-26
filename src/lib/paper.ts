@@ -13,12 +13,15 @@ export function cut(seed: string): string {
   return `polygon(${nudge()} ${nudge()}, ${far()} ${nudge()}, ${far()} ${far()}, ${nudge()} ${far()})`;
 }
 
+// 粉圓的半形字大約多寬：大寫、小寫和數字、標點和空格
+const wide = (char: string) => (/[^ -~’]/.test(char) ? 1 : /[A-Z]/.test(char) ? 0.7 : /[a-z\d]/.test(char) ? 0.55 : 0.35);
+/** 一行字大約幾個中文字寬 */
+export const textWidth = (text: string) => [...text].reduce((sum, char) => sum + wide(char), 0);
+
 /** 把字排進紙條：每行最多 max 個中文字寬。英文單字不拆開，標點不放在行首 */
 export function wrap(text: string, max: number): string[] {
-  // 粉圓的半形字大約多寬：大寫、小寫和數字、標點和空格
-  const wide = (char: string) => (/[^ -~]/.test(char) ? 1 : /[A-Z]/.test(char) ? 0.7 : /[a-z\d]/.test(char) ? 0.55 : 0.35);
   // 行尾的逗號、句號、頓號只有左下角有墨，可以凸出去一點，不算寬度
-  const fits = (line: string) => [...line.replace(/[，。、]?\s*$/, '')].reduce((sum, char) => sum + wide(char), 0) <= max;
+  const fits = (line: string) => textWidth(line.replace(/[，。、]?\s*$/, '')) <= max;
   // 一次放一個中文字或一串英文，前括號黏著後面的字，其他標點黏著前面的字
   const parts = text.match(/\s+|[（「『《([]*(?:[!-~]*[A-Za-z\d][!-~]*|\S)[，。、！？：；…）」』》)\],.!?:;]*/gu) ?? [];
   const lines = [''];

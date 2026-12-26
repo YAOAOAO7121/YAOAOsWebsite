@@ -1,8 +1,10 @@
 // 螺絲起子（SPEC 3.5）：點一下轉一點，第三下突然反轉、卡住；再點只會抖，第三下才鬆開。
 // 圖案在 components/room/toys/Screwdriver.astro
 
-/** toy 是 Toy.astro 的 <g>；calm 是「減少動態效果」 */
-export function screwdriver(toy: SVGGElement, calm: MediaQueryList) {
+import type { ToyText } from '../i18n/ui';
+
+/** toy 是 Toy.astro 的 <g>；words 是這一頁語言的字；calm 是「減少動態效果」 */
+export function screwdriver(toy: SVGGElement, words: ToyText, calm: MediaQueryList) {
   const button = toy.querySelector('button')!;
   const driver = toy.querySelector('.driver')!;
   const groove = toy.querySelector('.groove')!;
@@ -32,7 +34,7 @@ export function screwdriver(toy: SVGGElement, calm: MediaQueryList) {
     playing.forEach((animation) => animation.cancel());
     playing = [];
     driver.setAttribute('style', `transform: ${to}`);
-    button.ariaLabel = step < STUCK ? '螺絲起子' : '螺絲起子，卡住了';
+    button.ariaLabel = step < STUCK ? words.screwdriver : words.stuck;
     if (calm.matches) return;
 
     if (step === 0) {

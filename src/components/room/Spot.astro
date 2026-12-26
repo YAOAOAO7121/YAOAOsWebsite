@@ -1,18 +1,27 @@
 ---
 // 一個入口：看不見的觸控範圍，加上永遠看得到的標籤（SPEC 3.4）
-import { entryLabel } from '../../i18n/ui';
-import { scissors } from '../../lib/paper';
+import { ui } from '../../i18n/ui';
+import { scissors, textWidth } from '../../lib/paper';
 import type { Entry } from '../../lib/room';
-import { url } from '../../lib/url';
+import { langOf, pageUrl, url } from '../../lib/url';
 
 type Props = Entry;
 const { id, href, hit: [left, top, hitWidth, hitHeight], extra, tag: [x, y] } = Astro.props;
-const label = entryLabel[id];
-const width = label.length * 24 + 30;
+const lang = langOf(Astro.url);
+const label = ui[lang].entry[id];
+const width = Math.round(textWidth(label) * 24) + (lang === 'en' ? 26 : 30); // 英文字比較寬，左右少留一點
+const chinese = lang === 'en' && id === 'learn'; // 教學只有中文，英文房間也連過去
 const cut = scissors(x); // 標籤的種子就是它的 x 座標，和原型一樣
 ---
 
-<a class="spot" href={url(href)} data-id={id}>
+<a
+  class="spot"
+  href={chinese ? url(href) : pageUrl(lang, href)}
+  hreflang={chinese ? ui.zh.code : undefined}
+  aria-label={chinese ? ui.en.learnAria : undefined}
+  data-id={id}
+  data-stand={x + width / 2 + 33}
+>
   <rect class="hit" x={left} y={top} width={hitWidth} height={hitHeight} />
   {extra && <rect class="hit extra" x={extra[0]} y={extra[1]} width={extra[2]} height={extra[3]} />}
   <g class="label" style={`transform-origin: ${x}px ${y}px`}>

@@ -2,9 +2,11 @@
 // 塗鴉小人站的地方。他每一格都重新畫，畫法在 src/lib/doodle.ts；以後可以換成自己畫的影格（SPEC 3.10）。
 // 有燈留著的時候滑到他身上，他會問要不要關燈，點一下就關，程式在 Room.astro。
 // SVG 裡放不了 <button>，所以用 role="button"
+import { ui } from '../../i18n/ui';
+import { langOf } from '../../lib/url';
 ---
 
-<g class="doodle" role="button" tabindex="0" aria-label="塗鴉小人：把燈關掉，只留電腦">
+<g class="doodle" role="button" tabindex="0" aria-label={ui[langOf(Astro.url)].doodle}>
   <rect x="-34" y="-110" width="68" height="116" />
   <path class="ln" stroke="var(--c)" stroke-width="4.8" />
   {/* 對話框：一顆燈泡和一個問號 */}

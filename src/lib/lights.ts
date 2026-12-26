@@ -1,6 +1,6 @@
 // 逛過哪幾類，燈就留著（SPEC 3.4）。電燈開關可以全部開、全部關，點塗鴉小人也能關。存在瀏覽器裡；
 // key 用 yao- 開頭，因為我其他的 GitHub Pages 專案共用同一個網域
-import type { EntryId } from './room';
+import type { EntryId } from '../i18n/ui';
 
 const VISITED = 'yao-room-lights';
 const OFF = 'yao-room-off'; // 逛過，但燈被關掉的

@@ -1,22 +1,30 @@
 ---
 // 首頁：先站在房門口，推開門走進晚上的小房間（SPEC 第 3 節）
-import LightTransition from '../components/LightTransition.astro';
-import Entrance from '../components/room/Entrance.astro';
-import Room from '../components/room/Room.astro';
-import Base from '../layouts/Base.astro';
+import LightTransition from '../../components/LightTransition.astro';
+import Entrance from '../../components/room/Entrance.astro';
+import Room from '../../components/room/Room.astro';
+import { ui } from '../../i18n/ui';
+import Base from '../../layouts/Base.astro';
+import { langOf, langPaths } from '../../lib/url';
+
+export const getStaticPaths = langPaths;
+
+const t = ui[langOf(Astro.url)];
 ---
 
-<Base title="YAOAOAO 的房間" description="一間晚上的小房間，也是我的工作室。" enPath="en/">
+<Base title={t.room} description={t.roomSummary} both="">
   <Fragment slot="head">
     {/* 這次瀏覽還沒推過門，就先站在門口。要在畫面出現前執行，才不會先閃一下房間（SPEC 3.8） */}
     <script is:inline>
       try { if (!sessionStorage.getItem('yao-entered')) document.documentElement.classList.add('at-door'); } catch {}
     </script>
+    {/* 等房間和門都讀完再畫第一格。太早畫的話，從別頁回來時找不到那盞燈，就不會縮回去 */}
+    <link rel="expect" href="#hall" blocking="render" />
     <LightTransition />
   </Fragment>
-  <button slot="header" id="leave" type="button">走出房間</button>
+  <button slot="header" id="leave" type="button">{t.leave}</button>
   {/* 靜音鈕：喇叭，有聲音是兩道波，靜音是一個叉 */}
-  <button slot="header" id="mute" type="button" aria-label="靜音" aria-pressed="false">
+  <button slot="header" id="mute" type="button" aria-label={t.mute} aria-pressed="false">
     <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true">
       <path fill="currentColor" d="M1 8L6 8.5L14 2L13.5 22L6 16L1.5 16.5Z" />
       <path class="line on" d="M18 8.5Q20.5 12 18 15.5M22 5Q27 12 22 19" />
@@ -24,14 +32,14 @@ import Base from '../layouts/Base.astro';
     </svg>
   </button>
   <main id="room" tabindex="-1">
-    <h1 class="sr-only">YAOAOAO 的房間</h1>
+    <h1 class="sr-only">{t.room}</h1>
     <Room />
   </main>
   <Entrance />
 </Base>
 
 <script>
-  import { isMuted, setMuted } from '../lib/sound';
+  import { isMuted, setMuted } from '../../lib/sound';
 
   const mute = document.getElementById('mute')!;
   function show() {

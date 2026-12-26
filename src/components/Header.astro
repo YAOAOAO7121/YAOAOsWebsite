@@ -1,30 +1,37 @@
 ---
 // 頁首：名字、作品、教學、關於、中／EN。每一頁都一樣（SPEC 第 2 節），樣子照原型
-import { url } from '../lib/url';
+import { ui } from '../i18n/ui';
+import { langOf, pageUrl, url } from '../lib/url';
 
 interface Props {
-  /** 這一頁的英文版路徑；沒有英文版就到英文作品列表 */
-  enPath?: string;
+  /** 這一頁不含語言的路徑；沒有另一個語言的版本，就到作品列表（SPEC 第 2 節） */
+  both?: string;
 }
-const { enPath = 'en/works/' } = Astro.props;
+const { both = 'works/' } = Astro.props;
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const other = lang === 'en' ? 'zh' : 'en';
 
 const here = Astro.url.pathname;
 const links = [
-  { label: '作品', href: url('works/') },
-  { label: '教學', href: url('learn/') },
-  { label: '關於', href: url('about/') },
+  { label: t.works, href: pageUrl(lang, 'works/') },
+  // 教學只有中文，英文版也連過去
+  { label: t.learn, href: url('learn/'), 'aria-label': t.learnAria, hreflang: lang === 'en' ? ui.zh.code : undefined },
+  { label: t.about, href: pageUrl(lang, 'about/') },
 ];
 const current = (href: string) => (here === href ? 'page' : here.startsWith(href) ? 'true' : undefined);
 ---
 
 <header>
-  <a class="name" href={url('')}>YAOAOAO</a>
-  <nav aria-label="主選單">
-    {links.map(({ label, href }) => <a href={href} aria-current={current(href)}>{label}</a>)}
+  <a class="name" href={pageUrl(lang, '')}>YAOAOAO</a>
+  <nav aria-label={t.menu}>
+    {links.map(({ label, ...link }) => <a {...link} aria-current={current(link.href)}>{label}</a>)}
   </nav>
   {/* 只有某一頁才有的按鈕，例如首頁的「走出房間」 */}
   <slot />
-  <a class="lang" href={url(enPath)} hreflang="en" aria-label="中／EN，切換到英文版"><span class="now">中</span>／EN</a>
+  <a class="lang" href={pageUrl(other, both)} hreflang={ui[other].code} aria-label={t.switchLang}>
+    <span class:list={{ now: lang === 'zh' }}>中</span>／<span class:list={{ now: lang === 'en' }}>EN</span>
+  </a>
 </header>
 
 <style>
@@ -100,6 +107,27 @@ const current = (href: string) => (here === href ? 'page' : here.startsWith(href
     }
     .name {
       font-size: 20px;
+    }
+    /* 英文字比較寬，字和字之間要多留一點才分得開 */
+    :global(html:lang(en)) header {
+      gap: 0 10px;
+    }
+  }
+  /* 剛好放得下「Leave room」的寬度 */
+  @media (521px <= width <= 560px) {
+    :global(html:lang(en)) header {
+      gap: 0 5px;
+    }
+  }
+  /* 小手機：英文縮一點，才排得進一行 */
+  @media (max-width: 400px) {
+    :global(html:lang(en)) header {
+      gap: 0 8px;
+      font-size: 15px;
+    }
+    :global(html:lang(en)) .name {
+      margin-right: 0;
+      font-size: 18px;
     }
   }
 </style>

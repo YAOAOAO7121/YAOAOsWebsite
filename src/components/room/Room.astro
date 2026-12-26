@@ -2,8 +2,9 @@
 // 晚上的小房間（SPEC 第 3 節），畫面以 docs/room-prototype.html 為準。
 // 同一張圖疊兩次：先鋪關燈版，再鋪光，最後鋪開燈版，只露出光照到的地方。
 // 每樣東西一個檔案，座標都是 1600 × 900；要換成手繪圖就改那一個檔案（SPEC 3.7）
+import { ui } from '../../i18n/ui';
 import { entries } from '../../lib/room';
-import { url } from '../../lib/url';
+import { langOf, url } from '../../lib/url';
 import Beams from './Beams.astro';
 import Chair from './Chair.astro';
 import Desk from './Desk.astro';
@@ -45,7 +46,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     viewBox="0 0 1600 900"
     preserveAspectRatio="xMidYMid slice"
     role={blackout ? 'img' : 'group'}
-    aria-label={blackout ? '停電的房間' : '夜晚的房間'}
+    aria-label={blackout ? '停電的房間' : ui[langOf(Astro.url)].roomAria}
   >
     {!blackout && <mask id="light" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><Beams /></mask>}
 
@@ -114,6 +115,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
 
 {!blackout && <script>
   // 滑過或用 Tab 移到：燈亮、物件開始動、塗鴉小人跑過來。離開就熄，逛過的留著，電腦永遠開著（SPEC 3.4）
+  import { toyText } from '../../i18n/ui';
   import { doodle } from '../../lib/doodle';
   import { keyboard } from '../../lib/keyboard';
   import { lamps, turnOff, turnOn, visited } from '../../lib/lights';
@@ -128,6 +130,7 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const figure = room.querySelector<SVGGElement>('.doodle')!;
   const man = doodle(figure, calm);
+  const text = toyText[document.documentElement.lang === 'en' ? 'en' : 'zh'];
   const toys = [...room.querySelectorAll<SVGGElement>('.toy')];
   const byId = (id: string) => toys.find(({ dataset }) => dataset.toy === id)!;
   const lightSwitch = byId('switch');
@@ -158,11 +161,8 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
     room.querySelectorAll('.pane').forEach((pane, i) => pane.classList.toggle('on', i < size));
   }
   /** 標籤右邊，小人站的地方 */
-  function beside(spot: Element) {
-    const label = spot.querySelector('text')!;
-    return Number(label.getAttribute('x')) + label.textContent.length * 12 + 48;
-  }
-  function look(spot?: Element, light?: string) {
+  const beside = (spot: SVGElement) => Number(spot.dataset.stand);
+  function look(spot?: SVGElement, light?: string) {
     looking = spot;
     glow = light;
     update();
@@ -222,9 +222,9 @@ const things = entries.map(({ id }) => ({ id, Thing: objects[id] }));
   });
 
   keyboard(main, calm);
-  screwdriver(byId('screwdriver'), calm);
-  sketchbook(main, man, calm);
-  weather(room, byId('window'));
+  screwdriver(byId('screwdriver'), text, calm);
+  sketchbook(main, man, text, calm);
+  weather(room, byId('window'), text);
 
   // 滑到小人身上，有燈留著的話他會問要不要關；點一下全部關掉，只留電腦。
   // 觸控沒有滑過，所以第一下先問，第二下才關

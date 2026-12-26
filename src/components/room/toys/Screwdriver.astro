@@ -3,10 +3,12 @@
 // 卡住後再點只會抖，第三下才鬆開、彈回原位（SPEC 3.5）。
 // 轉的時候握把的溝往上跑，螺絲越來越短；個性照工作檯上那串的 twist。
 // 程式在 src/lib/screwdriver.ts：放在這裡會變成 <svg> 裡的 <script>，瀏覽器不執行
+import { toyText } from '../../../i18n/ui';
+import { langOf } from '../../../lib/url';
 import Toy from './Toy.astro';
 ---
 
-<Toy id="screwdriver" label="螺絲起子" hit={[1494, 205, 106, 130]} stand={1440}>
+<Toy id="screwdriver" label={toyText[langOf(Astro.url)].screwdriver} hit={[1494, 205, 106, 130]} stand={1440}>
   {/* 木板鎖在側牆上，右邊比較靠近鏡頭 */}
   <path class="edge" fill="var(--night-r)" d="M1567 226L1595 220L1597 323L1568 315Z" />
   <circle fill="var(--night-n)" cx="1582" cy="234" r="2.5" />

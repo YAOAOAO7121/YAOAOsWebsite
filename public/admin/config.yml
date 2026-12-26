@@ -45,7 +45,7 @@ singletons:
           - { label: 出門了, value: out }
           - { label: 趕作業中，請小聲, value: busy }
       - { name: note, label: 桌上的便條（中文）, widget: string, pattern: ['^.{0,40}$', 最多 40 字] }
-      - { name: noteEn, label: 桌上的便條（英文）, widget: string, required: false }
+      - { name: noteEn, label: 桌上的便條（英文）, hint: 留空就貼中文那張。, widget: string, required: false, pattern: ['^.{0,60}$', 最多 60 個字母] }
       - name: onScreen
         label: 電腦螢幕上正在放的作品
         widget: relation
@@ -54,6 +54,28 @@ singletons:
         display_fields: [title]
         search_fields: [title]
         required: false
+  - name: about
+    label: 關於我
+    file: src/content/about/about.json
+    preview_path: about/
+    fields:
+      - { name: name, label: 名字, widget: string }
+      - { name: summary, label: 一句話介紹（中文）, hint: 出現在搜尋結果和分享連結時，頁面上看不到。, widget: string, pattern: ['^.{1,80}$', 最多 80 字] }
+      - { name: summaryEn, label: 一句話介紹（英文）, hint: 留空就顯示中文。, widget: string, required: false }
+      - { name: intro, label: 自我介紹（中文）, hint: 空一行就是下一段。只能寫純文字。, widget: text }
+      - { name: introEn, label: 自我介紹（英文）, hint: 留空就顯示中文。, widget: text, required: false }
+      - name: contacts
+        label: 聯絡方式
+        label_singular: 聯絡方式
+        hint: 會公開在網站上，只填願意給所有人看到的。
+        widget: list
+        required: false
+        summary: '{{label}}：{{text}}'
+        fields:
+          - { name: label, label: 名稱, hint: 例如 Instagram, widget: string }
+          - { name: labelEn, label: 名稱（英文）, hint: 和中文一樣就留空。, widget: string, required: false }
+          - { name: text, label: 顯示的文字, hint: 例如帳號或信箱, widget: string }
+          - { name: url, label: 連結, hint: '網址要有 https://。信箱寫成 mailto:你的信箱。留空就不能點。', widget: string, required: false, pattern: ['^(https?://|mailto:).+$', '要用 https:// 或 mailto: 開頭'] }
 
 collections:
   - name: works
@@ -96,8 +118,8 @@ collections:
           - { label: 學習練習, value: study }
       - { name: year, label: 年份, widget: number, value_type: int, i18n: duplicate }
       - { name: role, label: 我負責的部分, widget: string, i18n: true }
-      - { name: team, label: 團隊成員, widget: list, required: false, i18n: duplicate }
-      - { name: tools, label: 工具, widget: list, required: false, i18n: duplicate }
+      - { name: team, label: 團隊成員, widget: list, required: false, i18n: true }
+      - { name: tools, label: 工具, widget: list, required: false, i18n: true }
       - { name: cover, label: 封面圖, widget: image, choose_url: false, required: false, i18n: duplicate }
       - { name: coverAlt, label: 封面圖的文字描述, widget: string, required: false, i18n: true }
       - { name: video, label: 影片網址（YouTube 或 Vimeo）, widget: string, required: false, i18n: duplicate }
@@ -105,10 +127,10 @@ collections:
         label: 相關連結
         widget: list
         required: false
-        i18n: duplicate
+        i18n: true
         fields:
-          - { name: label, label: 文字, widget: string }
-          - { name: url, label: 網址, widget: string }
+          - { name: label, label: 文字, widget: string, i18n: true }
+          - { name: url, label: 網址, widget: string, i18n: duplicate }
       - { name: featured, label: 精選順序（1 到 3，不精選就留空）, widget: number, value_type: int, min: 1, max: 3, required: false, i18n: duplicate }
       - { name: draft, label: 草稿（網站上不顯示）, widget: boolean, default: true, required: false, i18n: duplicate }
       - { name: body, label: 內文, widget: richtext, i18n: true, required: false }

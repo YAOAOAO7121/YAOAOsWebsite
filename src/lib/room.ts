@@ -1,7 +1,6 @@
 // 房間的七個入口（SPEC 3.1）。座標都在 1600 × 900 的畫布上，數字照原型的 ITEMS
-import { entryLabel } from '../i18n/ui';
+import type { EntryId } from '../i18n/ui';
 
-export type EntryId = keyof typeof entryLabel;
 type Point = readonly [x: number, y: number];
 
 export interface Entry {

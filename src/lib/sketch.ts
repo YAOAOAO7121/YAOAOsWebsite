@@ -1,5 +1,6 @@
 // 便條紙（SPEC 3.5）：「繪圖」的素描本。拿到眼前畫一筆，放開就站起來跟塗鴉小人打招呼。
 // 按鈕在 components/room/toys/Sketchbook.astro，拿在手上的紙在 SketchbookInHand.astro
+import type { ToyText } from '../i18n/ui';
 import type { doodle } from './doodle';
 import { friends, type Point } from './friends';
 import { hand } from './hand';
@@ -16,7 +17,7 @@ const ideas: Point[][] = [
   [[-0.8, 1], [-0.8, -0.1], [-1, -0.1], [0, -1], [1, -0.1], [0.8, -0.1], [0.8, 1], [-0.8, 1]], // 房子
 ];
 
-export function sketchbook(main: HTMLElement, man: ReturnType<typeof doodle>, calm: MediaQueryList) {
+export function sketchbook(main: HTMLElement, man: ReturnType<typeof doodle>, words: ToyText, calm: MediaQueryList) {
   const opener = main.querySelector<HTMLButtonElement>('[data-toy="sketchbook"] button')!;
   const panel = main.querySelector<HTMLElement>('.pad')!;
   const sheet = panel.querySelector<SVGSVGElement>('.sheet')!;
@@ -50,7 +51,7 @@ export function sketchbook(main: HTMLElement, man: ReturnType<typeof doodle>, ca
     opener.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
     add(done);
     news.textContent = '';
-    setTimeout(() => (news.textContent = '那一筆站起來，跟塗鴉小人打招呼了'), 100);
+    setTimeout(() => (news.textContent = words.stoodUp), 100);
   }
 
   opener.addEventListener('click', clear);

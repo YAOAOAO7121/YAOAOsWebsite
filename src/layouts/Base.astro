@@ -4,40 +4,56 @@ import '@fontsource/huninn/index.css';
 import '@fontsource-variable/noto-sans-tc/index.css';
 import '../styles/tokens.css';
 import Header from '../components/Header.astro';
+import { ui } from '../i18n/ui';
+import { share } from '../lib/share';
+import { langOf, pageUrl, url } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
   /** dark：深藍底（房間、作品）；paper：米黃底（教學、關於） */
   tone?: 'dark' | 'paper';
-  /** 這一頁的英文版路徑，沒有就不填 */
-  enPath?: string;
-  /** 分享到社群時的預覽圖 */
+  /** 這一頁中英文都有時，不含語言的路徑，例如 about/ */
+  both?: string;
+  /** 分享到社群時的預覽圖，不填就是整個房間 */
   image?: string;
+  /** 找不到頁面時：沒有自己的網址，也不給搜尋引擎收錄 */
+  missing?: boolean;
 }
-const { title, description, tone = 'dark', enPath, image } = Astro.props;
+const { title, description, tone = 'dark', both, image = share.home, missing = false } = Astro.props;
+const lang = langOf(Astro.url);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW" data-tone={tone}>
+<html lang={ui[lang].code} data-tone={tone}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {/* 中英頁互相標（SPEC 第 7 節） */}
+    {
+      both !== undefined &&
+        (['zh', 'en'] as const).map((each) => (
+          <link rel="alternate" hreflang={ui[each].code} href={new URL(pageUrl(each, both), Astro.site)} />
+        ))
+    }
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {!missing && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_TW'} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
     {/* 要在畫面出現前執行的東西 */}
     <slot name="head" />
   </head>
   <body>
-    <Header enPath={enPath}><slot name="header" /></Header>
+    <Header both={both}><slot name="header" /></Header>
     <slot />
   </body>
 </html>
@@ -56,6 +72,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     font-family: var(--font-body);
     font-size: 17px;
     line-height: 1.9;
+  }
+  /* 內文字型的彎引號是全形的，I’m 會變成 I’ m。英文頁的彎引號改用粉圓的 */
+  @font-face {
+    font-family: 'Quotes';
+    font-display: swap;
+    src: url('@fontsource/huninn/files/huninn-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+2018-2019, U+201C-201D;
+  }
+  /* 英文的行高不用像中文那麼鬆 */
+  html:lang(en) body {
+    font-family: 'Quotes', var(--font-body);
+    line-height: 1.7;
   }
   h1,
   h2,

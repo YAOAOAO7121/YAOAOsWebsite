@@ -1,17 +1,23 @@
 ---
-// 找不到頁面時：停電的房間，附回首頁連結（SPEC 第 2 節）。GitHub Pages 會自動顯示這一頁
+// 找不到頁面時：停電的房間，附回首頁連結（SPEC 第 2 節）。GitHub Pages 會自動顯示這一頁，
+// 整個網站只有一個，英文訪客也會看到，所以中英文都放
 import Room from '../components/room/Room.astro';
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { ui } from '../i18n/ui';
+import { pageUrl } from '../lib/url';
 ---
 
-<Base title="找不到這一頁｜YAOAOAO" description="找不到這一頁。">
+<Base title="找不到這一頁 Page not found｜YAOAOAO" description="找不到這一頁。Page not found." missing>
   {/* id 和首頁一樣，很扁的視窗上頁首才會鋪底（見 Room.astro） */}
   <main id="room">
     <Room blackout />
     <div>
       <h1>TODO：停電時要寫的話</h1>
-      <a href={url('')}>回首頁</a>
+      <p lang="en">TODO：等中文那句定了，照著翻成英文</p>
+      <nav aria-label="回首頁 Home">
+        <a href={pageUrl('zh', '')}>回首頁</a>
+        <a href={pageUrl('en', '')} lang="en" hreflang={ui.en.code}>Home</a>
+      </nav>
     </div>
   </main>
 </Base>
@@ -34,7 +40,18 @@ import { url } from '../lib/url';
     line-height: 1.35;
     text-wrap: balance;
   }
-  /* 整個畫面只有它是暖色 */
+  p {
+    margin: 0;
+    font-size: clamp(17px, min(4.5vw, 4dvh), 28px);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 0 32px;
+  }
+  /* 整個畫面只有它們是暖色 */
   a {
     display: inline-flex;
     align-items: center;

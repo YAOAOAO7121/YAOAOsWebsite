@@ -7,7 +7,7 @@ import { getArticles, getWorks, inSeries, workSlug } from '../../lib/content';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
-  const works = await getWorks();
+  const works = await getWorks('zh');
   return articles.map((article) => {
     const { series, relatedWork } = article.data;
     return {

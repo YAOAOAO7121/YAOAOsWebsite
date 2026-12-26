@@ -2,17 +2,20 @@
 // 房門口：走廊、門、門牌（SPEC 3.8），樣子和時間點照 docs/room-prototype.html。
 // <html> 有 at-door 才看得到，那是 index.astro 在畫面出現前加上的，所以沒有 JavaScript 就直接看到房間。
 // 門後面就是真正的房間，不是另外一張圖
-import { doorSign } from '../../i18n/ui';
+import { ui } from '../../i18n/ui';
 import { getNow } from '../../lib/content';
+import { langOf } from '../../lib/url';
 
-const { status } = await getNow();
-const sign = doorSign[status];
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const { status } = await getNow(lang);
+const sign = t.sign[status];
 ---
 
-<div class="hall">
+<div class="hall" id="hall">
   <div class="camera">
     <div class="doorway">
-      <button class="leaf" type="button" aria-label={`推門進來。門牌：${sign}`}>
+      <button class="leaf" type="button" aria-label={t.pushAria + sign}>
         <svg viewBox="0 0 300 600" aria-hidden="true">
           <path fill="var(--o)" d="M0 0H300V600H0Z" />
           <path fill="var(--r)" d="M34 330L267 327L265 560L36 562Z" />
@@ -29,7 +32,7 @@ const sign = doorSign[status];
           </g>
           <circle fill="var(--g)" cx="270" cy="313" r="13" />
           <circle cx="270" cy="313" r="5" />
-          <text class="push" x="150" y="455" font-size="26">推門進來</text>
+          <text class="push" x="150" y="455" font-size="26">{t.push}</text>
         </svg>
       </button>
       <div class="jamb"></div>
@@ -253,6 +256,9 @@ const sign = doorSign[status];
     }
     .words {
       font-size: 30px;
+    }
+    :global(html:lang(en)) .words {
+      font-size: 26px;
     }
   }
 </style>

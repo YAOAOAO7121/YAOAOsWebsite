@@ -2,9 +2,12 @@
 // 桌上的便條：用膠帶貼在書桌上方的牆，字從後台改（SPEC 3.9）。
 // 那裡沒有燈，所以紙是夜晚藍，字和標籤一樣用米黃，才讀得到
 import { getNow } from '../../lib/content';
+import { ui } from '../../i18n/ui';
 import { scissors, wrap } from '../../lib/paper';
+import { langOf } from '../../lib/url';
 
-const { note } = await getNow();
+const lang = langOf(Astro.url);
+const { note, noteLang } = await getNow(lang);
 const cut = scissors(915); // 種子就是紙的中心
 const lines = wrap(note, 5);
 const height = lines.length * 24 + 28;
@@ -15,7 +18,7 @@ const height = lines.length * 24 + 28;
     <g transform={`rotate(-1 915 ${116 + height / 2})`}>
       <path fill="var(--night-g)" d={cut(858, 116, 114, height, 2)} />
       <path fill="var(--night-r)" d={cut(892, 107, 44, 18, 1.5)} />
-      <text>
+      <text lang={noteLang === lang ? undefined : ui[noteLang].code}>
         {lines.map((line, i) => (
           <tspan x="865" y={149 + i * 24}>
             {line}

@@ -55,9 +55,24 @@ const room = defineCollection({
   schema: z.object({
     status: z.enum(['in', 'out', 'busy']),
     note: z.string().max(40),
-    noteEn: z.string().optional(),
+    noteEn: z.string().max(60).optional(), // 沒填就貼中文那張
     onScreen: z.string().optional(), // works 的 slug
   }),
 });
 
-export const collections = { works, learn, room };
+// 關於頁的文字，由後台編輯
+const about = defineCollection({
+  loader: glob({ base: './src/content/about', pattern: 'about.json' }),
+  schema: z.object({
+    name: z.string(),
+    summary: z.string().max(80), // 搜尋結果和分享連結時的介紹，頁面上看不到
+    summaryEn: z.string().optional(),
+    intro: z.string(), // 空一行就是下一段
+    introEn: z.string().optional(),
+    contacts: z
+      .array(z.object({ label: z.string(), labelEn: z.string().optional(), text: z.string(), url: z.string().optional() }))
+      .default([]),
+  }),
+});
+
+export const collections = { works, learn, room, about };

@@ -4,9 +4,11 @@ import { getImage, Image } from 'astro:assets';
 import Tag from '../components/Tag.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
 import WorkTile from '../components/WorkTile.astro';
-import { categoryLabel, statusLabel } from '../i18n/ui';
-import type { Article, Work } from '../lib/content';
-import { url } from '../lib/url';
+import { ui } from '../i18n/ui';
+import { workSlug, type Article, type Work } from '../lib/content';
+import { textWidth } from '../lib/paper';
+import { share } from '../lib/share';
+import { langOf, pageUrl, url } from '../lib/url';
 import '../styles/prose.css';
 import '../styles/rows.css';
 import Base from './Base.astro';
@@ -16,20 +18,31 @@ interface Props {
   /** 寫到這件作品的教學 */
   articles: Article[];
   next?: Work;
+  /** 中英文都有 */
+  both: boolean;
 }
-const { work, articles, next } = Astro.props;
+const { work, articles, next, both } = Astro.props;
 const { title, summary, category, status, year, role, team, tools, links, video, cover, coverAlt } = work.data;
+const lang = langOf(Astro.url);
+const t = ui[lang];
+// 名稱裡最長的一個英文單字。手機上放不下時，標題縮到剛好放得下
+const longest = Math.max(1, ...(title.match(/[!-~’]+/g) ?? []).map(textWidth));
 const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg' }));
 ---
 
-<Base title={`${title}｜YAOAOAO`} description={summary} image={preview?.src}>
+<Base
+  title={title + t.site}
+  description={summary}
+  both={both ? `works/${workSlug(work)}/` : undefined}
+  image={preview?.src ?? share[category]}
+>
   <main>
     <div class="head">
-      <h1>{title}</h1>
+      <h1 style={`--longest: ${longest.toFixed(2)}`}>{title}</h1>
       <p class="summary">{summary}</p>
       <ul class="tags" role="list">
-        <li><Tag text={categoryLabel[category]} href={url(`works/?c=${category}`)} /></li>
-        <li>{statusLabel[status]}</li>
+        <li><Tag text={t.category[category]} href={pageUrl(lang, `works/?c=${category}`)} /></li>
+        <li>{t.status[status]}</li>
         <li>{year}</li>
       </ul>
     </div>
@@ -47,10 +60,10 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
     }
 
     <dl class="facts">
-      <div><dt>我的角色</dt><dd>{role}</dd></div>
-      {team.length > 0 && <div><dt>團隊</dt>{team.map((member) => <dd>{member}</dd>)}</div>}
-      {tools.length > 0 && <div><dt>工具</dt>{tools.map((tool) => <dd>{tool}</dd>)}</div>}
-      {links.length > 0 && <div><dt>連結</dt>{links.map((link) => <dd><a href={link.url}>{link.label}</a></dd>)}</div>}
+      <div><dt>{t.role}</dt><dd>{role}</dd></div>
+      {team.length > 0 && <div><dt>{t.team}</dt>{team.map((member) => <dd>{member}</dd>)}</div>}
+      {tools.length > 0 && <div><dt>{t.tools}</dt>{tools.map((tool) => <dd>{tool}</dd>)}</div>}
+      {links.length > 0 && <div><dt>{t.links}</dt>{links.map((link) => <dd><a href={link.url}>{link.label}</a></dd>)}</div>}
     </dl>
 
     <div class="prose story"><slot /></div>
@@ -58,9 +71,9 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
     {
       articles.length > 0 && (
         <section class="articles">
-          <h2>相關教學</h2>
+          <h2>{t.relatedLearn}</h2>
           <ul class="rows" role="list">
-            {articles.map(({ id, data }) => <li><a href={url(`learn/${id}/`)}>{data.title}</a></li>)}
+            {articles.map(({ id, data }) => <li><a href={url(`learn/${id}/`)} lang={lang === 'en' ? ui.zh.code : undefined}>{data.title}</a></li>)}
           </ul>
         </section>
       )
@@ -68,7 +81,7 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
     {
       next && (
         <section class="next">
-          <h2>下一件作品</h2>
+          <h2>{t.next}</h2>
           <WorkTile work={next} />
         </section>
       )
@@ -95,7 +108,8 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
   }
   h1 {
     margin: 0;
-    font-size: clamp(40px, 8vw, 112px);
+    font-size: min(clamp(40px, 8vw, 112px), (100vw - 2 * var(--side)) / var(--longest));
+    overflow-wrap: anywhere;
     line-height: 1.1;
   }
   .summary {

@@ -1,14 +1,19 @@
 ---
 // 手機上拿到眼前的合成器，後面墊著「音樂」的紅光；點旁邊就放回去。
 // 它是一般的網頁元素，不在 SVG 裡，程式在 src/lib/keyboard.ts
+import { ui } from '../../../i18n/ui';
 import { notes } from '../../../lib/notes';
 import { cut } from '../../../lib/paper';
+import { langOf } from '../../../lib/url';
+
+const lang = langOf(Astro.url);
+const labelOf = ({ name, nameEn }: (typeof notes)[number]) => (lang === 'en' ? nameEn : name);
 
 // 一格是一個白鍵，右上角可能有一個黑鍵
 const cells = notes.flatMap((note, i) => (note.black ? [] : [{ note, sharp: notes[i + 1]?.black ? notes[i + 1] : undefined }]));
 ---
 
-<div class="hand" role="group" aria-label="合成器" hidden>
+<div class="hand" role="group" aria-label={ui[lang].synth} hidden>
   <div class="light" style={`clip-path: ${cut('紅光')}`}>
     <div class="body" style={`clip-path: ${cut('合成器')}`}>
       <svg class="grille" viewBox="0 0 58 12" aria-hidden="true"><path d="M3 0V12M16 0V12M29 0V12M42 0V12M55 0V12" /></svg>
@@ -16,8 +21,8 @@ const cells = notes.flatMap((note, i) => (note.black ? [] : [{ note, sharp: note
       <div class="keys">
         {cells.map(({ note, sharp }) => (
           <div class="cell">
-            <button class="white" type="button" aria-label={note.name} style={`clip-path: ${cut(note.name)}`}></button>
-            {sharp && <button class="black" type="button" aria-label={sharp.name}><span style={`clip-path: ${cut(sharp.name)}`}></span></button>}
+            <button class="white" type="button" aria-label={labelOf(note)} style={`clip-path: ${cut(note.name)}`}></button>
+            {sharp && <button class="black" type="button" aria-label={labelOf(sharp)}><span style={`clip-path: ${cut(sharp.name)}`}></span></button>}
           </div>
         ))}
       </div>

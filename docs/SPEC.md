@@ -351,14 +351,17 @@ src/
   content/works/<slug>/index.en.mdx
   content/learn/<slug>/index.mdx
   content/room/now.json          門牌、便條、螢幕上的作品
+  content/about/about.json       關於頁的自介、聯絡方式
   components/room/               房間、物件、玩具
   components/                    WorkTile、VideoEmbed、AudioPlayer、ShaderDemo
   layouts/                       Base、Work、Learn
   i18n/ui.ts                     介面文字的中英對照
   lib/url.ts
-  pages/
+  pages/[...lang]/               中英文共用的頁面：首頁、作品、關於
+  pages/                         只有中文的頁面：教學、404、後台
   styles/tokens.css
   assets/room/                   之後的手繪圖
+  assets/share/                  分享預覽圖，從房間截下來的，1200 × 630
 ```
 
 ### 6.2 `astro.config.mjs`
@@ -449,12 +452,27 @@ const room = defineCollection({
   schema: z.object({
     status: z.enum(['in', 'out', 'busy']),
     note: z.string().max(40),
-    noteEn: z.string().optional(),
+    noteEn: z.string().max(60).optional(), // 沒填就貼中文那張
     onScreen: z.string().optional(), // works 的 slug
   }),
 });
 
-export const collections = { works, learn, room };
+// 關於頁的文字，由後台編輯
+const about = defineCollection({
+  loader: glob({ base: './src/content/about', pattern: 'about.json' }),
+  schema: z.object({
+    name: z.string(),
+    summary: z.string().max(80), // 搜尋結果和分享連結時的介紹，頁面上看不到
+    summaryEn: z.string().optional(),
+    intro: z.string(), // 空一行就是下一段
+    introEn: z.string().optional(),
+    contacts: z
+      .array(z.object({ label: z.string(), labelEn: z.string().optional(), text: z.string(), url: z.string().optional() }))
+      .default([]),
+  }),
+});
+
+export const collections = { works, learn, room, about };
 ```
 
 ### 6.4 影音與遊戲
@@ -529,6 +547,8 @@ jobs:
 - 封面和內文圖片直接上傳，會存進那一篇自己的資料夾。刪除作品時，圖片會一起刪掉
 - 音檔從「媒體」→「全域媒體」上傳，內文用原始碼模式寫 `<AudioPlayer title="曲名" src="uploads/檔名.mp3" />`
 - 門牌、便條、螢幕上的作品，在「房間現在的樣子」改
+- 作品的英文版在同一頁切到「英文」寫。分類、年份、封面、草稿、連結的網址跟著中文走；名稱、介紹、工具、團隊、連結的文字、內文要另外填
+- 自介和聯絡方式，在「關於我」改
 
 **要注意的事**
 
@@ -545,6 +565,7 @@ jobs:
 | 新增、修改作品和教學 | 版面、房間、動畫 |
 | 上傳圖片（自動縮到 2400px 並轉 WebP） | 換上手繪物件 |
 | 門牌、便條、螢幕上的作品 | 新增欄位或分類 |
+| 關於頁的自介、聯絡方式 | |
 
 教學預設用原始碼模式編輯，因為文章裡會放 `<ShaderDemo>` 這類元件。
 
@@ -635,7 +656,7 @@ singletons:
           - { label: 出門了, value: out }
           - { label: 趕作業中，請小聲, value: busy }
       - { name: note, label: 桌上的便條（中文）, widget: string, pattern: ['^.{0,40}$', 最多 40 字] }
-      - { name: noteEn, label: 桌上的便條（英文）, widget: string, required: false }
+      - { name: noteEn, label: 桌上的便條（英文）, hint: 留空就貼中文那張。, widget: string, required: false, pattern: ['^.{0,60}$', 最多 60 個字母] }
       - name: onScreen
         label: 電腦螢幕上正在放的作品
         widget: relation
@@ -644,6 +665,28 @@ singletons:
         display_fields: [title]
         search_fields: [title]
         required: false
+  - name: about
+    label: 關於我
+    file: src/content/about/about.json
+    preview_path: about/
+    fields:
+      - { name: name, label: 名字, widget: string }
+      - { name: summary, label: 一句話介紹（中文）, hint: 出現在搜尋結果和分享連結時，頁面上看不到。, widget: string, pattern: ['^.{1,80}$', 最多 80 字] }
+      - { name: summaryEn, label: 一句話介紹（英文）, hint: 留空就顯示中文。, widget: string, required: false }
+      - { name: intro, label: 自我介紹（中文）, hint: 空一行就是下一段。只能寫純文字。, widget: text }
+      - { name: introEn, label: 自我介紹（英文）, hint: 留空就顯示中文。, widget: text, required: false }
+      - name: contacts
+        label: 聯絡方式
+        label_singular: 聯絡方式
+        hint: 會公開在網站上，只填願意給所有人看到的。
+        widget: list
+        required: false
+        summary: '{{label}}：{{text}}'
+        fields:
+          - { name: label, label: 名稱, hint: 例如 Instagram, widget: string }
+          - { name: labelEn, label: 名稱（英文）, hint: 和中文一樣就留空。, widget: string, required: false }
+          - { name: text, label: 顯示的文字, hint: 例如帳號或信箱, widget: string }
+          - { name: url, label: 連結, hint: '網址要有 https://。信箱寫成 mailto:你的信箱。留空就不能點。', widget: string, required: false, pattern: ['^(https?://|mailto:).+$', '要用 https:// 或 mailto: 開頭'] }
 
 collections:
   - name: works
@@ -686,8 +729,8 @@ collections:
           - { label: 學習練習, value: study }
       - { name: year, label: 年份, widget: number, value_type: int, i18n: duplicate }
       - { name: role, label: 我負責的部分, widget: string, i18n: true }
-      - { name: team, label: 團隊成員, widget: list, required: false, i18n: duplicate }
-      - { name: tools, label: 工具, widget: list, required: false, i18n: duplicate }
+      - { name: team, label: 團隊成員, widget: list, required: false, i18n: true }
+      - { name: tools, label: 工具, widget: list, required: false, i18n: true }
       - { name: cover, label: 封面圖, widget: image, choose_url: false, required: false, i18n: duplicate }
       - { name: coverAlt, label: 封面圖的文字描述, widget: string, required: false, i18n: true }
       - { name: video, label: 影片網址（YouTube 或 Vimeo）, widget: string, required: false, i18n: duplicate }
@@ -695,10 +738,10 @@ collections:
         label: 相關連結
         widget: list
         required: false
-        i18n: duplicate
+        i18n: true
         fields:
-          - { name: label, label: 文字, widget: string }
-          - { name: url, label: 網址, widget: string }
+          - { name: label, label: 文字, widget: string, i18n: true }
+          - { name: url, label: 網址, widget: string, i18n: duplicate }
       - { name: featured, label: 精選順序（1 到 3，不精選就留空）, widget: number, value_type: int, min: 1, max: 3, required: false, i18n: duplicate }
       - { name: draft, label: 草稿（網站上不顯示）, widget: boolean, default: true, required: false, i18n: duplicate }
       - { name: body, label: 內文, widget: richtext, i18n: true, required: false }

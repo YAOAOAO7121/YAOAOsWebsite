@@ -1,11 +1,18 @@
 ---
 // 遊戲與互動：書桌上的老電腦、馬克杯
+import { ui } from '../../../i18n/ui';
 import { getNow } from '../../../lib/content';
-import { scissors, wrap } from '../../../lib/paper';
+import { scissors, textWidth, wrap } from '../../../lib/paper';
+import { langOf } from '../../../lib/url';
 
-const { onScreen } = await getNow();
-let title = onScreen && wrap(onScreen.data.title, 5.7);
-if (title?.length === 2 && title[1].length === 1) title = wrap(onScreen!.data.title, 4.7); // 不要只剩一個字掉到第二行
+const lang = langOf(Astro.url);
+const { onScreen } = await getNow(lang);
+// 英文單字只比一行寬一點的話，字縮小一點，不要從中間拆開
+const longest = Math.max(...(onScreen?.data.title.match(/[!-~’]+/g) ?? []).map(textWidth), 0);
+const perLine = longest > 5.7 && longest <= 7 ? longest : 5.7;
+const size = Math.floor((20 * 5.7 * 10) / perLine) / 10;
+let title = onScreen && wrap(onScreen.data.title, perLine);
+if (title?.length === 2 && title[1].length === 1) title = wrap(onScreen!.data.title, perLine - 1); // 不要只剩一個字掉到第二行
 if (title && title.length > 2) title.splice(1, Infinity, `${title[1].slice(0, -1)}…`); // 螢幕只放得下兩行
 
 const cut = scissors(1697815001); // 原型畫到這裡的種子，角才會剪得一樣
@@ -19,9 +26,9 @@ const cut = scissors(1697815001); // 原型畫到這裡的種子，角才會剪�
   title ? (
     <g class="g screen">
       <path d="M671 399L684 406L671 413Z" />
-      <text x="690" y="411.5" font-size="15">正在放</text>
+      <text x="690" y="411.5" font-size="15">{ui[lang].onScreen}</text>
       {title.map((line, i) => (
-        <text x="671" y={435 + i * 24} font-size="20">
+        <text x="671" y={435 + i * 24} font-size={size}>
           {line}
         </text>
       ))}

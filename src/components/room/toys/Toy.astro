@@ -2,7 +2,7 @@
 // 可以亂碰的小東西共用的外殼（SPEC 3.5）：一個看不見的 <button> 蓋住點得到的範圍，圖案畫在它上面。
 // SVG 裡不能直接放 <button>，所以包一層 foreignObject。
 // Safari 會把 foreignObject 裡有 position、transform、opacity 的東西畫錯位置，按鈕不要加這些
-import type { EntryId } from '../../../lib/room';
+import type { EntryId } from '../../../i18n/ui';
 
 interface Props {
   id: string;

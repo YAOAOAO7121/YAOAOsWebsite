@@ -2,29 +2,35 @@
 // 小鍵盤：就是「音樂」的合成器，Do 到高音 Mi、有黑鍵（SPEC 3.5），程式在 src/lib/keyboard.ts。
 // 合成器的圖在 objects/music.astro，這裡只有按鈕：上半的合成器是玩具，下半的音箱和標籤是入口。
 // 手指按的話太小，改成點一下整台拿到眼前（KeyboardInHand.astro）
+import { ui } from '../../../i18n/ui';
 import { notes } from '../../../lib/notes';
+import { langOf } from '../../../lib/url';
 import Toy from './Toy.astro';
 
+const lang = langOf(Astro.url);
+const t = ui[lang];
+const labelOf = ({ name, nameEn }: (typeof notes)[number]) => `${t.synth} ${lang === 'en' ? nameEn : name}`;
+
 const white = 17.6; // 白鍵的間隔，和 music.astro 一樣
-const whites = notes.filter(({ black }) => !black).map(({ name }, i) => {
+const whites = notes.filter(({ black }) => !black).map((note, i) => {
   const left = i === 0 ? 985 : 1021 + i * white; // 頭尾兩個往外多一點
   const right = i === 9 ? 1225 : 1021 + (i + 1) * white;
-  return { name, hit: [left, 440, right - left, 104] as const, edge: `M${1021 + i * white} 504h17.5v26h-17.5z` };
+  return { label: labelOf(note), hit: [left, 440, right - left, 104] as const, edge: `M${1021 + i * white} 504h17.5v26h-17.5z` };
 });
-const blacks = notes.filter(({ black }) => black).map(({ name }, i) => {
+const blacks = notes.filter(({ black }) => black).map((note, i) => {
   const x = 1034 + [0, 1, 3, 4, 5, 7, 8][i] * white;
-  return { name, hit: [x - 1.5, 440, 11, 79] as const, edge: `M${x - 1} 503h10v15h-10z` };
+  return { label: labelOf(note), hit: [x - 1.5, 440, 11, 79] as const, edge: `M${x - 1} 503h10v15h-10z` };
 });
 ---
 
-{whites.map(({ name, hit, edge }) => (
-  <Toy id="key" label={`合成器 ${name}`} hit={hit} stand={1182} light="music"><path class="edge" fill="none" d={edge} /></Toy>
+{whites.map(({ label, hit, edge }) => (
+  <Toy id="key" label={label} hit={hit} stand={1182} light="music"><path class="edge" fill="none" d={edge} /></Toy>
 ))}
 {/* 黑鍵疊在白鍵上面 */}
-{blacks.map(({ name, hit, edge }) => (
-  <Toy id="sharp" label={`合成器 ${name}`} hit={hit} stand={1182} light="music"><path class="edge" fill="none" d={edge} /></Toy>
+{blacks.map(({ label, hit, edge }) => (
+  <Toy id="sharp" label={label} hit={hit} stand={1182} light="music"><path class="edge" fill="none" d={edge} /></Toy>
 ))}
-<Toy id="pick" label="把合成器拿到眼前" hit={[985, 416, 240, 128]} stand={1182} light="music">
+<Toy id="pick" label={t.pickSynth} hit={[985, 416, 240, 128]} stand={1182} light="music">
   <path class="edge" fill="none" d="M1007 495L1212 497L1211 537L1009 539Z" />
 </Toy>
 

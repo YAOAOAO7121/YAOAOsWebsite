@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import AudioPlayer from '../../../components/AudioPlayer.astro';
+import VideoEmbed from '../../../components/VideoEmbed.astro';
+import WorkLayout from '../../../layouts/Work.astro';
+import { getArticles, getWorks, workSlug } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const [zh, en, articles] = await Promise.all([getWorks('zh'), getWorks('en'), getArticles()]);
+  const pages = (works: typeof zh, others: typeof zh, lang?: 'en') =>
+    works.map((work, i) => {
+      const slug = workSlug(work);
+      return {
+        params: { lang, slug },
+        props: {
+          work,
+          articles: articles.filter(({ data }) => data.relatedWork === slug),
+          next: works.length > 1 ? works[(i + 1) % works.length] : undefined, // 最後一件接回第一件
+          both: others.some((other) => workSlug(other) === slug),
+        },
+      };
+    });
+  return [...pages(zh, en), ...pages(en, zh, 'en')];
+}
+
+const { Content } = await render(Astro.props.work);
+---
+
+<WorkLayout {...Astro.props}>
+  {/* 內文裡可以直接用的元件，不用自己 import */}
+  <Content components={{ AudioPlayer, VideoEmbed }} />
+</WorkLayout>

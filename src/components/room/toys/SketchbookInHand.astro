@@ -1,16 +1,20 @@
 ---
 // 拿到眼前的素描本，在上面畫一筆。它是一般的網頁元素，不在房間的 SVG 裡，程式在 src/lib/sketch.ts
+import { ui } from '../../../i18n/ui';
 import { cut } from '../../../lib/paper';
+import { langOf } from '../../../lib/url';
+
+const t = ui[langOf(Astro.url)];
 ---
 
-<div class="pad" role="group" aria-label="素描本" hidden>
+<div class="pad" role="group" aria-label={t.sketchbook} hidden>
   <div class="paper" style={`clip-path: ${cut('素描本')}`}>
     <svg class="rings" viewBox="0 0 220 18" aria-hidden="true">
       <path d="M10 0L11 17M50 0L49 18M90 0L91 16M130 0V18M170 0L169 17M210 0L211 18" />
     </svg>
-    <p>畫一筆，放開它就會站起來</p>
+    <p>{t.drawHint}</p>
     <svg class="sheet" aria-hidden="true"><path /></svg>
-    <button type="button" style={`clip-path: ${cut('隨便畫一筆')}`}>隨便畫一筆</button>
+    <button type="button" style={`clip-path: ${cut('隨便畫一筆')}`}>{t.drawForMe}</button>
   </div>
 </div>
 <p class="news sr-only" role="status"></p>
@@ -51,6 +55,11 @@ import { cut } from '../../../lib/paper';
   .rings path {
     stroke: var(--n);
     stroke-width: 5;
+  }
+  /* 只給報讀軟體念的，不佔位置，不然整頁會多出一截可以捲 */
+  .news {
+    top: 0;
+    margin: 0;
   }
   p:not(.news) {
     position: absolute;

@@ -1,0 +1,27 @@
+{
+  "name": "林士恩 Shi-en Lin",
+  "summary": "林士恩 Shi-en Lin，在新竹學習科技藝術的學生。",
+  "summaryEn": "Shi-en Lin (林士恩), a student of technology and art in Hsinchu.",
+  "intro": "嗨，我是林士恩，一名學習科技藝術的學生，創作游走在感官與技術的交界地帶。\n\n我相信跨域才能看見真正有趣的縫隙——所以我同時學習 3D 建模、互動裝置、電路板設計和聲音藝術，不是因為無法專注，而是因為每個領域都在告訴我不同的故事。\n\n目前在新竹，持續探索讓人停下腳步的體驗。",
+  "introEn": "Hi, I’m Shi-en Lin, a student of technology and art. My work wanders along the border between the senses and technology.\n\nI believe you have to cross fields to see the really interesting gaps. That is why I study 3D modeling, interactive installations, circuit board design and sound art all at once. It is not that I can’t focus; each field is telling me a different story.\n\nI’m in Hsinchu for now, still exploring experiences that make people stop in their tracks.",
+  "contacts": [
+    {
+      "label": "信箱",
+      "labelEn": "Email",
+      "text": "TODO：聯絡信箱"
+    },
+    {
+      "label": "GitHub",
+      "text": "YAOAOAO7121",
+      "url": "https://github.com/YAOAOAO7121"
+    },
+    {
+      "label": "Instagram",
+      "text": "TODO：帳號"
+    },
+    {
+      "label": "Behance",
+      "text": "TODO：帳號"
+    }
+  ]
+}
